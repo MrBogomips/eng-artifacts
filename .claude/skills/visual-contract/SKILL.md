@@ -58,16 +58,23 @@ Run both parts. The static scan finds what was written wrong; the render matrix 
 4. For each role used by more than one artifact type, compare how it is drawn with the formulas in `references/design.md`: a difference is a VC-3 finding. So is an artifact type missing from the role map.
 5. Search for the default theme's name or values referenced from an artifact skill: a hit is a VC-4 finding.
 
-**Render matrix** (VC-3, VC-4, VC-5, VC-6):
+**Render matrix** (VC-3, VC-4, VC-5, VC-6): lean by rule. Validation time is a cost; render what an invariant needs and nothing more.
 
-Render at least two artifact types, each in the default theme and in the alternate theme, each in light and dark: eight renders at minimum. If only one artifact type exists, render it and say that cross-type coherence is not verified.
+- **Browser: Chrome only.** Pages are rendered in Google Chrome (headless, through a browser driver such as Playwright with the `chrome` channel). No other browser, no touch emulation: their absence is not a gap and is never reported as `not verified`.
+- **Core: eight renders.** Two artifact types (the one the change affects and one it does not touch), each in the default and the alternate theme, each in light and dark, at desktop width. If only one artifact type exists, render it and say that cross-type coherence is not verified.
+- **Narrow width:** one render of the affected type at 400px, default theme, light, only when the change's spec speaks of narrow widths.
+- **Interactions** (highlight, keyboard, links, view switches, sticky parts): each checked once, default theme, light; repeat in dark only when the interaction changes colors.
+- **The mode switch (VC-6):** operate it in the default theme and capture on, off and focused in light and dark; in the alternate theme one capture that the switch changes the mode.
+- **Types the change does not touch:** when shared code changed, a deterministic comparison (the serialized drawing before and after) is the evidence; no screenshot per fixture.
+
+What each render shows:
 
 - Side by side across types: shared roles look the same, status marks keep their shapes, notation shapes are intact, no text is under 10.5px (VC-3).
 - Across themes: the artifact changed by switching the theme only (VC-4).
-- Across modes: complete and legible; measure contrast for text and meaning-carrying lines when in doubt (VC-5).
-- For an interactive artifact: operate the switch, check the starting mode against the system preference, check that no part stays behind, and capture the switch on, off, on-focused and off-focused in every theme and mode (VC-6).
+- Across modes: complete and legible; measure contrast for text and meaning-carrying lines only when in doubt (VC-5).
+- For an interactive artifact: the starting mode follows the system preference and no part stays behind when the switch is operated (VC-6).
 
-Use the renderer the artifact's medium needs and the session has (a browser driver for a page, the diagram tool's CLI for diagram source). Save each render under the run's folder in `_agents_workspace/` and cite it. If nothing in the session can render the medium, the result for the invariants that need a render is `not verified`. Never report an unrendered artifact as passing.
+Save each render under the run's folder in `_agents_workspace/` and cite it. If nothing in the session can render the medium, the result for the invariants that need a render is `not verified`. Never report an unrendered artifact as passing.
 
 ## Reporting a result
 
