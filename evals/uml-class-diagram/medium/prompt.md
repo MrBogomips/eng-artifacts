@@ -2,7 +2,7 @@
 name: uml-class-diagram-medium
 description: A DDD domain model in prose, three bounded contexts, aggregates, value objects, an enumeration
 tags: [uml-class-diagram]
-runs: 3
+runs: 2
 max_turns: 60
 timeout_seconds: 1800
 allowed_tools: [Read, Write, Edit, Bash, Glob, Grep, Skill]

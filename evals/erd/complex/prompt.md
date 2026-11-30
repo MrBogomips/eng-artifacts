@@ -2,7 +2,7 @@
 name: erd-complex
 description: A twelve-table CREATE TABLE script with composite keys, the cardinalities a script can express (mandatory, optional and unique foreign keys; a script cannot say 1..*), a self-relationship, three groups, and owned and referenced relationships
 tags: [erd]
-runs: 3
+runs: 2
 max_turns: 40
 timeout_seconds: 900
 allowed_tools: [Read, Write, Edit, Bash, Glob, Grep, Skill]

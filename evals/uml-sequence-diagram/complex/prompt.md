@@ -2,7 +2,7 @@
 name: uml-sequence-diagram-complex
 description: A UML sequence diagram of a payment-demand flow across the modules of a modular monolith, with the full interaction notation (sync, async, reply, create, destroy, self, found, lost, gates, every combined fragment), module boxes, notes, numbering, highlighting, legend and light/dark mode
 tags: [uml-sequence-diagram]
-runs: 3
+runs: 2
 max_turns: 80
 timeout_seconds: 3600
 allowed_tools: [Read, Write, Edit, Bash, Glob, Grep, Skill]

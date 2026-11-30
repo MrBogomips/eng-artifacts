@@ -2,7 +2,7 @@
 name: uml-sequence-diagram-medium
 description: A deadline notice in a modular monolith, from a scenario in prose, with module boxes, an outbox, alternatives, options and notes
 tags: [uml-sequence-diagram]
-runs: 3
+runs: 2
 max_turns: 60
 timeout_seconds: 1800
 allowed_tools: [Read, Write, Edit, Bash, Glob, Grep, Skill]

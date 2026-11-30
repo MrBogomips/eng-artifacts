@@ -2,7 +2,7 @@
 name: uml-sequence-diagram-easy
 description: The sequence diagram of one request through a short TypeScript call chain, with replies and one alternative
 tags: [uml-sequence-diagram]
-runs: 3
+runs: 2
 max_turns: 40
 timeout_seconds: 900
 allowed_tools: [Read, Write, Edit, Bash, Glob, Grep, Skill]

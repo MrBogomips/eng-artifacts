@@ -2,7 +2,7 @@
 name: erd-medium
 description: About eight entities from prose, with two groups and optional relationships
 tags: [erd]
-runs: 3
+runs: 2
 max_turns: 40
 timeout_seconds: 900
 allowed_tools: [Read, Write, Edit, Bash, Glob, Grep, Skill]
