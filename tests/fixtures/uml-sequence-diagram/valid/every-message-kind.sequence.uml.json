@@ -1,0 +1,29 @@
+{
+  "title": "Every message kind",
+  "participants": [
+    { "name": "Client", "kind": "actor" },
+    { "name": "Server", "kind": "lifeline", "type": "Server" },
+    { "name": "Worker", "kind": "lifeline", "type": "Worker" },
+    { "name": "Session", "kind": "lifeline" }
+  ],
+  "interactions": [
+    { "name": "Kinds",
+      "steps": [
+        { "message": "wake up", "kind": "async", "found": true, "to": "Server" },
+        { "message": "request", "kind": "sync", "from": "Client", "to": "Server",
+          "steps": [
+            { "message": "open session", "kind": "create", "from": "Server", "to": "Session" },
+            { "message": "retry with back-off", "kind": "sync", "from": "Server", "to": "Server",
+              "steps": [ { "message": "log attempt", "kind": "async", "from": "Server", "to": "Server" } ],
+              "reply": true },
+            { "message": "enqueue job", "kind": "async", "from": "Server", "to": "Worker",
+              "steps": [ { "message": "run", "kind": "sync", "from": "Worker", "to": "Worker", "reply": "done" } ] },
+            { "message": "metrics", "kind": "async", "from": "Server", "lost": true },
+            { "message": "close session", "kind": "async", "from": "Server", "to": "Session" },
+            { "destroy": "Session", "by": "Server" }
+          ],
+          "reply": "response" },
+        { "destroy": "Worker" }
+      ] }
+  ]
+}

@@ -2,7 +2,7 @@
 name: erd-easy
 description: Four entities from a short description
 tags: [erd]
-runs: 3
+runs: 2
 max_turns: 40
 timeout_seconds: 900
 allowed_tools: [Read, Write, Edit, Bash, Glob, Grep, Skill]

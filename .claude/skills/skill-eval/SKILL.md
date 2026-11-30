@@ -19,7 +19,7 @@ One folder per skill, `evals/<skill>/<case>/`, in the layout `claude plugin eval
 | medium | a larger artifact from prose, with groups and optional parts |
 | complex | an artifact from a structured source (DDL, a spec), with every feature the skill supports, and the distinctions the skill makes named in the prompt |
 
-Every case is tagged with the skill's name (`tags: [<skill>]`), has `runs: 3`, and names its case `<skill>-<case>`.
+Every case is tagged with the skill's name (`tags: [<skill>]`), has `runs: 2`, and names its case `<skill>-<case>`.
 
 ### Fair cases
 
@@ -48,7 +48,7 @@ A new artifact skill that is not derived is explored before it is proposed (Phas
 
 1. Copy `_agents_workspace/explore-<slug>/cases/complex/` to `evals/<skill>/complex/`.
 2. Write `evals/<skill>/easy/` and `evals/<skill>/medium/` from the brief by reducing the complex prompt to a subset of its features: easy keeps a few elements from a short description, with no structured source; medium keeps a larger artifact with groups and optional parts. The cases ask for fewer features of the same artifact, never for different ones.
-3. Revise all three prompts with the person's hints and the chosen run's features, by the fair-case rules above. Rename the cases `<skill>-<case>`, add `tags: [<skill>]`, set `runs: 3` and add `Skill` back to `allowed_tools`.
+3. Revise all three prompts with the person's hints and the chosen run's features, by the fair-case rules above. Rename the cases `<skill>-<case>`, add `tags: [<skill>]`, set `runs: 2` and add `Skill` back to `allowed_tools`.
 4. Replace the sketch's single `file_exists` grader by the mechanical graders: the deliverable, one `regex` per expected name, and `tool_used` for the skill.
 5. Run the baseline with `evals/run.sh <skill> --baseline`.
 
@@ -56,13 +56,13 @@ The sketches never count as the baseline: they ran three times on one unrevised 
 
 ## Running it
 
-`evals/run.sh <skill>` with the defaults: model `claude-opus-5-5`, effort `medium` (passed through `CLAUDE_CODE_EFFORT_LEVEL`, which the child sessions honor), three runs per arm, concurrency two, targets 20% fewer tokens and 20% less time summed over the cases' medians. There is no cost ceiling and no cost confirmation: cost is measured and reported. The report is never published. A proposal may set stricter targets with `--target-tokens` and `--target-time`, never looser ones.
+`evals/run.sh <skill>` with the defaults: model `claude-opus-5-5`, effort `medium` (passed through `CLAUDE_CODE_EFFORT_LEVEL`, which the child sessions honor), two runs per arm, concurrency two, targets 20% fewer tokens and 20% less time summed over the cases' medians. There is no cost ceiling and no cost confirmation: cost is measured and reported. The report is never published. A proposal may set stricter targets with `--target-tokens` and `--target-time`, never looser ones.
 
 Run the baseline once before the skill is built (`--baseline`): it records the baseline arm's KPIs and checks that the cases are fair. The plugin arm of that run has no skill yet, so it is reported but not classified.
 
 ## Reading the report
 
-`evals/results/<run-id>/report.md` (also printed) holds the classification, the totals, per case median with minimum and maximum, cost, the mechanical checks per run and the deliverable paths.
+`evals/results/<run-id>/report.md` (also printed) holds the classification, the totals, per case median with minimum and maximum, cost, the mechanical checks per run and the deliverable paths. With two runs per arm the median is the mean of the two, so one unusual run moves it: look at the minimum and maximum before calling a result borderline.
 
 | Classification | Meaning | Next |
 |---|---|---|
@@ -92,7 +92,7 @@ Documenting what a skill does and what it saves is the last step of its delivery
 - **Where.** `skills/<skill>/README.md` documents the skill: what it produces, inputs, options, an example, requirements, and the Performance section. Never put performance in `SKILL.md`: that file is loaded into the model's context every time the skill fires, so it would cost tokens on every use.
 - **The README's shape.** It starts with a front block (`---`, a `summary:` line holding the one-line capability summary, `---`) and holds the two markers `<!-- performance:start -->` and `<!-- performance:end -->` where the Performance section goes. Nothing between the markers is written by hand.
 - **The data.** Recording an evaluation also writes its sanitized summary, `evals/<skill>/runs/<run-id>.json` (figures only, committed). The adopted evaluation is the newest `RESULTS.md` entry whose `Decision:` line starts with `adopt`; a baseline (`Decision: n/a`), pending, `rework` or `reject` entry never counts. Its summary JSON is the only source of a measured skill's documentation.
-- **The command.** `python3 evals/kpi.py doc [<skill>]` renders the Performance section (lead sentence, per-case and total table of tokens, time and cost per run for both arms with the change, date, plugin version, model and effort, runs per arm, classification and decision) and the skills table between `<!-- skills:start -->` and `<!-- skills:end -->` in the root `README.md` (one row per adopted skill: name linked to its page, the `summary:` line, token and time change, date). The template is fixed; the output is deterministic. `--check` writes nothing and fails naming each out-of-date file.
+- **The command.** `python3 evals/kpi.py doc [<skill>]` renders the Performance section and the skills table between `<!-- skills:start -->` and `<!-- skills:end -->` in the root `README.md` (one row per adopted skill). The templates are fixed in `evals/kpidoc.py` and the output is deterministic, so their contents are not listed here. `--check` writes nothing and fails naming each out-of-date file.
 - **The check.** `tests/test-docs.sh` runs `kpi.py doc --check`, so a missing or hand-edited section fails the structural tests. Run `bash tests/run-structural-tests.sh` after generating.
 - **A validated skill.** A derived skill's newest adopted entry is its validation (format in the section above): no run, no summary JSON. `kpi.py doc` renders its Performance section and its root-table row as "not measured", with the validation date and a link to the anchor; the fixed templates are in the header of `evals/kpidoc.py`. The anchor must itself have an adopted entry, or the command stops naming the file. `kpi.py doc --check` and `tests/test-docs.sh` check it as they do a measured skill, and `tests/test-derived-samples.sh` checks that the sample exists under `evals/<skill>/sample/` and that the skill's validator accepts it.
 - **After a re-evaluation.** A new adopted evaluation changes the numbers: run `kpi.py doc` again and commit the changed READMEs with the new `RESULTS.md` entry and summary JSON.

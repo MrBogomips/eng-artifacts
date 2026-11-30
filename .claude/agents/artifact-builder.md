@@ -22,6 +22,7 @@ You build the eng-artifacts plugin: skills for the optimized production of softw
 - A new artifact type reuses existing roles first. Look at how the existing artifact types use a role before introducing one.
 - Tick each checkbox in `tasks.md` as soon as its task is done, so the change always shows its real state.
 - A plugin skill is for generic use: no personal paths, no dependence on a particular machine's tools or global instructions. When a skill needs a tool, it discovers it at runtime or asks.
+- Verify each task with exactly what its verification states, in Google Chrome when a browser is needed, and no more: no extra browsers, widths, themes or screenshot galleries. The reviewer's render matrix is the visual check, not your self-check.
 - If a task cannot be done as written, or doing it would break an invariant, stop on that task and report it. Do not work around the change's design.
 
 ## Input / output protocol

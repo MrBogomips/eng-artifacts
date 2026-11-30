@@ -427,21 +427,31 @@
      nothing, and it ends with Esc, a second click on the pinned element, or a click on the drawing's
      empty part. A click on another element moves the pin. */
   A.hl = (function () {
-    var nodes, links, touching, svg, active, pinned, flagged, buttons, pointer = 'mouse';
+    var nodes, links, touching, svg, active, pinned, flagged, buttons, aliases, mirrors, pointer = 'mouse';
     var api = {};
 
-    function init() { nodes = {}; links = {}; touching = {}; svg = null; active = null; pinned = null; flagged = []; buttons = {}; }
+    function init() { nodes = {}; links = {}; touching = {}; svg = null; active = null; pinned = null; flagged = []; buttons = {}; aliases = {}; mirrors = []; }
     init();
 
     function flag(el) {
       if (el && !el.classList.contains('hl')) { el.classList.add('hl'); flagged.push(el); }
     }
 
+    function hovering(on) {
+      [svg].concat(mirrors).forEach(function (el) { if (el) el.classList.toggle('hovering', on); });
+    }
+
+    /* a node and the copies of it drawn elsewhere (api.alias) */
+    function flagNode(id) {
+      flag(nodes[id]);
+      (aliases[id] || []).forEach(flag);
+    }
+
     function unflag() {
       flagged.forEach(function (el) { el.classList.remove('hl'); });
       flagged = [];
       active = null;
-      if (svg) svg.classList.remove('hovering');
+      hovering(false);
     }
 
     function mark() {
@@ -453,8 +463,8 @@
     function flagLink(id) {
       var l = links[id];
       l.els.forEach(flag);
-      flag(nodes[l.a]);
-      flag(nodes[l.b]);
+      flagNode(l.a);
+      flagNode(l.b);
       l.rows.forEach(flag);
       flag(l.tr);
     }
@@ -462,10 +472,10 @@
     function show(key) {
       unflag();
       active = key;
-      if (svg) svg.classList.add('hovering');
+      hovering(true);
       var id = key.slice(2);
       if (key.charAt(0) === 'l') { flagLink(id); return; }
-      flag(nodes[id]);
+      flagNode(id);
       (touching[id] || []).forEach(flagLink);
     }
 
@@ -474,6 +484,8 @@
       pinned = key;
       show(key);
       mark();
+      var target = key.charAt(0) === 'l' ? links[key.slice(2)] : null;
+      if (target && target.onPin) target.onPin();
     }
 
     function hover(key) { if (!pinned && pointer === 'mouse') show(key); }
@@ -490,6 +502,20 @@
     /* forget everything registered: called before a drawing is drawn again */
     api.reset = function () { clear(); init(); var h = document.getElementById('hint'); if (h) h.hidden = true; };
 
+    /* A copy of node `id` drawn outside the drawing (the head strip's heads): it is flagged with the node,
+       and, if a highlight is on when it is added, at once. api.mirror(el): an element outside the drawing
+       that takes `hovering` with it, so the copies dim as the nodes do. api.dropAliases(): forget the
+       copies (they are drawn again). */
+    api.alias = function (id, el) {
+      (aliases[id] = aliases[id] || []).push(el);
+      if (nodes[id] && nodes[id].classList.contains('hl')) flag(el);
+    };
+    api.mirror = function (el) {
+      if (mirrors.indexOf(el) < 0) mirrors.push(el);
+      if (svg && svg.classList.contains('hovering')) el.classList.add('hovering');
+    };
+    api.dropAliases = function () { aliases = {}; };
+
     /* end the pinned highlight (Esc, a click on empty space) */
     api.clear = clear;
     api.isPinned = function () { return !!pinned; };
@@ -504,12 +530,14 @@
 
     /* a node: id and its element (the group that is flagged and dimmed). opts.label is the accessible
        name: the node is then reachable with Tab, pinned with Enter or the space bar, and a focused node shows
-       the focus ring (the .focus-ring shape drawn around it, visible on keyboard focus). */
+       the focus ring (the .focus-ring shape drawn around it, visible on keyboard focus). opts.ring: an
+       element inside the node whose bounds the ring follows in place of the node's own (a participant of a
+       sequence diagram is a head and a lifeline, and its ring is the head's). */
     api.node = function (id, el, opts) {
       nodes[id] = el;
       listen(el, 'n:' + id);
       if (!opts || !opts.label) return;
-      var key = 'n:' + id, bb = el.getBBox(), gap = 3, r = A.px('--radius') + gap;
+      var key = 'n:' + id, bb = (opts.ring || el).getBBox(), gap = 3, r = A.px('--radius') + gap;
       el.insertBefore(A.el('rect', { 'class': 'focus-ring', x: bb.x - gap, y: bb.y - gap, width: bb.width + 2 * gap,
         height: bb.height + 2 * gap, rx: r, ry: r }), null);
       el.setAttribute('tabindex', '0');
@@ -523,14 +551,47 @@
     };
 
     /* a connector between nodes a and b. opts.els: the elements to flag (the connector's group first,
-       then anything that belongs to it, a label for instance); opts.rows: row elements at its ends */
+       then anything that belongs to it, a label for instance); opts.rows: row elements at its ends;
+       opts.onPin: called when the connector becomes the pinned element (by a click, by the keyboard or by
+       its row of the details table).
+       opts.focusable (with opts.label, the accessible name): the connector's group is reachable with Tab,
+       pinned with Enter or the space bar as a node is, and a focused connector shows the focus ring (the
+       .focus-ring shape, drawn around the bounds of its elements). It takes its place in the focus order
+       by its place in the document, so a type that opts in draws its connectors after its nodes. Without
+       the option nothing changes: the connector stays out of the focus order. Call it once the drawing
+       is mounted, because the ring is sized from the elements' bounds. */
     api.link = function (id, a, b, opts) {
       opts = opts || {};
-      links[id] = { a: a, b: b, els: opts.els || [], rows: opts.rows || [], tr: null };
+      links[id] = { a: a, b: b, els: opts.els || [], rows: opts.rows || [], tr: null, onPin: opts.onPin || null };
       [a, b].forEach(function (n) { (touching[n] = touching[n] || []).indexOf(id) < 0 && touching[n].push(id); });
-      if (links[id].els[0]) listen(links[id].els[0], 'l:' + id);
+      var g = links[id].els[0];
+      if (g) listen(g, 'l:' + id);
+      if (g && opts.focusable) focusableLink(id, g, links[id].els, opts.label || id);
       var h = document.getElementById('hint'); if (h) h.hidden = false;
     };
+
+    function focusableLink(id, g, els, label) {
+      var key = 'l:' + id, gap = 3, box = null;
+      els.forEach(function (el) {
+        var b = el.getBBox();
+        box = box ? { x1: Math.min(box.x1, b.x), y1: Math.min(box.y1, b.y), x2: Math.max(box.x2, b.x + b.width), y2: Math.max(box.y2, b.y + b.height) }
+          : { x1: b.x, y1: b.y, x2: b.x + b.width, y2: b.y + b.height };
+      });
+      if (box) {
+        var x1 = box.x1 - gap, y1 = box.y1 - gap, x2 = box.x2 + gap, y2 = box.y2 + gap, r = Math.min(A.px('--radius') / 2, (y2 - y1) / 2);
+        g.appendChild(A.el('path', { 'class': 'focus-ring', d: 'M' + (x1 + r) + ' ' + y1 + 'H' + (x2 - r) + 'Q' + x2 + ' ' + y1 + ' ' + x2 + ' ' + (y1 + r) +
+          'V' + (y2 - r) + 'Q' + x2 + ' ' + y2 + ' ' + (x2 - r) + ' ' + y2 + 'H' + (x1 + r) + 'Q' + x1 + ' ' + y2 + ' ' + x1 + ' ' + (y2 - r) +
+          'V' + (y1 + r) + 'Q' + x1 + ' ' + y1 + ' ' + (x1 + r) + ' ' + y1 + 'Z' }));
+      }
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'button');
+      g.setAttribute('aria-label', label);
+      g.setAttribute('aria-pressed', 'false');
+      buttons[key] = g;
+      g.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pin(key); }
+      });
+    }
 
     /* the details-table row that describes connector `id` */
     api.row = function (id, tr) {

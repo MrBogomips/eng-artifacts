@@ -1,0 +1,27 @@
+{
+ "title": "t",
+ "participants": [
+  {
+   "name": "A",
+   "kind": "lifeline",
+   "box": "nowhere"
+  },
+  {
+   "name": "B",
+   "kind": "lifeline"
+  }
+ ],
+ "interactions": [
+  {
+   "name": "main",
+   "steps": [
+    {
+     "message": "m",
+     "kind": "sync",
+     "from": "A",
+     "to": "B"
+    }
+   ]
+  }
+ ]
+}

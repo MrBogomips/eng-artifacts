@@ -1,0 +1,37 @@
+{
+ "title": "t",
+ "participants": [
+  {
+   "name": "A",
+   "kind": "lifeline"
+  },
+  {
+   "name": "B",
+   "kind": "lifeline"
+  }
+ ],
+ "interactions": [
+  {
+   "name": "one",
+   "steps": [
+    {
+     "ref": "two",
+     "over": [
+      "A"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "two",
+   "steps": [
+    {
+     "ref": "one",
+     "over": [
+      "A"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+{
+  "scripts": [],
+  "shared": ["uml/uml-layout.js", "uml/uml-notation.js"]
+}

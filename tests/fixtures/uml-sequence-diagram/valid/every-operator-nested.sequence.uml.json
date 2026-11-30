@@ -1,0 +1,27 @@
+{
+  "title": "Every operator, nested",
+  "participants": [
+    { "name": "A", "kind": "lifeline", "type": "Caller" },
+    { "name": "B", "kind": "lifeline", "type": "Callee" },
+    { "name": "C", "kind": "lifeline", "type": "Store" }
+  ],
+  "interactions": [
+    { "name": "Operators",
+      "steps": [
+        { "fragment": "alt", "operands": [
+          { "guard": "x > 0", "steps": [
+            { "fragment": "loop", "operands": [ { "guard": "while pending", "steps": [
+              { "fragment": "opt", "operands": [ { "guard": "cache miss", "steps": [
+                { "message": "load", "kind": "sync", "from": "A", "to": "C", "reply": "row" } ] } ] } ] } ] } ] },
+          { "guard": "otherwise", "steps": [
+            { "fragment": "par", "operands": [
+              { "steps": [ { "message": "left", "kind": "async", "from": "A", "to": "B" } ] },
+              { "steps": [ { "message": "right", "kind": "async", "from": "A", "to": "C" } ] } ] },
+            { "fragment": "critical", "operands": [ { "guard": "lock held", "steps": [
+              { "fragment": "break", "operands": [ { "guard": "timeout", "steps": [
+                { "message": "abort", "kind": "sync", "from": "B", "to": "A", "reply": true } ] } ] } ] } ] }
+          ] }
+        ] }
+      ] }
+  ]
+}

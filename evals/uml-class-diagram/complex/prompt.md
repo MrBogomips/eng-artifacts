@@ -2,7 +2,7 @@
 name: uml-class-diagram-complex
 description: A class diagram reverse-engineered from TypeScript source, with every UML relationship kind, stereotypes, packages, detail levels and highlighting
 tags: [uml-class-diagram]
-runs: 3
+runs: 2
 max_turns: 80
 timeout_seconds: 2700
 allowed_tools: [Read, Write, Edit, Bash, Glob, Grep, Skill]

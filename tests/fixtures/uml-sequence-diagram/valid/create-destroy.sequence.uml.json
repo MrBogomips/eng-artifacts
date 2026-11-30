@@ -1,0 +1,18 @@
+{
+  "title": "Create and destroy",
+  "participants": [
+    { "name": "Factory", "kind": "lifeline", "type": "Factory" },
+    { "name": "Widget", "kind": "lifeline", "type": "Widget" },
+    { "name": "Gadget", "kind": "lifeline", "type": "Gadget" }
+  ],
+  "interactions": [
+    { "name": "Lifecycle",
+      "steps": [
+        { "message": "make widget", "kind": "create", "from": "Factory", "to": "Widget" },
+        { "message": "make gadget", "kind": "create", "from": "Widget", "to": "Gadget" },
+        { "message": "use", "kind": "sync", "from": "Gadget", "to": "Widget", "reply": "result" },
+        { "destroy": "Gadget", "by": "Widget" },
+        { "destroy": "Widget" }
+      ] }
+  ]
+}

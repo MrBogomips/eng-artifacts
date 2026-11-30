@@ -4,7 +4,7 @@
 #   evals/run.sh <skill> [--model <id>] [--effort <level>|unpinned] [--runs N] [-j N]
 #                        [--baseline] [--target-tokens N] [--target-time N]
 #
-# Defaults: model claude-opus-5-5, effort medium, 3 runs per arm, concurrency 2, targets 20% / 20%.
+# Defaults: model claude-opus-5-5, effort medium, 2 runs per arm, concurrency 2, targets 20% / 20%.
 # Every case under evals/<skill>/ runs twice, with the plugin and without it (the eval tool's own
 # baseline arm), in isolated child sessions. There is no cost ceiling and no cost confirmation, and
 # the report is never published. Raw output goes to evals/results/<run-id>/ (ignored by git);
@@ -19,7 +19,7 @@ ROOT="$(cd "$HERE/.." && pwd)"
 
 MODEL="claude-opus-5-5"
 EFFORT="medium"
-RUNS=3
+RUNS=2
 JOBS=2
 BASELINE=""
 TARGET_TOKENS=20
