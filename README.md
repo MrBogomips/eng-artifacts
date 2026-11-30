@@ -81,7 +81,11 @@ By default the page is written to `./uml/<name>.html` with its model beside it. 
 
 ### Themes
 
-Two themes ship with the plugin: `default` and `alt`. Every theme gives every color a light and a dark value, so any page works in both modes. To use one other than the default, ask for it ("use the alt theme"), or run the page script yourself:
+Two themes ship with the plugin: `default` and `alt`. Every theme gives every color a light and a dark value, so any page works in both modes.
+
+**The project's theme.** The first time a skill is used in a project it asks which theme the project's artifacts use and records the answer as one line, `- eng-artifacts theme: <theme>`, under `## Artifacts` in `AGENTS.md` (else `CLAUDE.md`, created when missing); every artifact skill then uses it without asking. The theme is `default`, `alt` or the path of a theme file inside the project. Naming a theme in a request ("use the alt theme") applies to that page only; to change the project's theme, ask for it ("use the alt theme for this project from now on") or edit the line. A session that cannot ask (a headless run) uses `default` and writes nothing.
+
+To run the page script yourself:
 
 ```
 python3 shared/scripts/artifact_page.py --type erd --model order.erd.json --theme alt --out order.html

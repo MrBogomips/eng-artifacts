@@ -17,9 +17,9 @@ You write a small JSON model; a script validates it, lays the diagram out and pr
    - From SQL DDL or an ORM model: every table is an entity, every column keeps its name and type, `PRIMARY KEY` columns get `pk`, foreign key columns get `fk`, a column with its own `UNIQUE` gets `uk`, a column without `NOT NULL` that is not in the primary key gets `nullable`, every foreign key is a relationship from the child (`from`, which holds the key) to the parent (`to`). A `NOT NULL` key gives `toCard` `1`, a nullable one `0..1`; a `UNIQUE` key gives `fromCard` `0..1`, otherwise `0..*`. Use `1..*` only when the user says "at least one".
    - Relationship kind: take it from the user's words (`order_line` owned by `order`; the rest referenced). When they say nothing, set `owned` when the child's primary key includes the joining foreign key, otherwise leave it out (it defaults to `referenced`).
    - Groups: only when the user names areas, subject areas or bounded contexts.
-5. **Produce the page.** The theme is `default` unless the user names another (`alt`, or the path of their own theme file):
+5. **Choose the theme, then produce the page.** Run `python3 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/project_theme.py" get`: it prints the project's theme. A theme the user names in this request wins for this page and leaves the recorded one as it is. Read `${CLAUDE_PLUGIN_ROOT}/shared/references/theme-choice.md` and follow it only when `get` prints nothing (exit 3: no theme chosen yet), fails (exit 1), or the user asks to change the project's theme from now on. Pass the theme to `--theme`:
    ```
-   python3 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/artifact_page.py" --type erd --model <name>.erd.json --theme default --out <name>.html
+   python3 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/artifact_page.py" --type erd --model <name>.erd.json --theme <theme> --out <name>.html
    ```
    On success it prints the page path. On failure it writes nothing and lists every problem: fix the model and run it again. Never patch the page.
 6. **Report** the page path and the model path, and say what was drawn in a sentence. The page loads its layout library from a CDN when opened (and the fonts of a theme that uses Google Fonts); offline it falls back to a simple grid, and says so. Publish it as an artifact only when the session can and the user wants it.

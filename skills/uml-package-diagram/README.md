@@ -36,7 +36,7 @@ By default both go to `./uml/` in the working folder; name a file or folder in t
 Ask for them in the request.
 
 - **Level of detail.** Chosen on the page itself, not in the request: the skill never trims members or dependencies for an audience.
-- **Theme.** `default` (system fonts, pale header bands), `alt` (solid bands, Google Fonts), or the path of your own theme file. Every theme works in light and dark.
+- **Theme.** `default` (system fonts, pale header bands), `alt` (solid bands, Google Fonts), or the path of your own theme file. Asked once per project and recorded in its instructions file (`AGENTS.md`, else `CLAUDE.md`); a theme named in a request applies to that page only. Every theme works in light and dark.
 - **Location.** A file or folder for the output.
 
 ## Example

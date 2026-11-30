@@ -23,9 +23,9 @@ You write a small JSON model; a script validates it, lays the diagram out and pr
    - **A description or requirements text.** Nouns that carry state become classes; take attributes as given, without types unless the text states them; relationships come from the verbs and quantities ("each order has one or more lines" is a composition if lines exist only inside their order, otherwise an association). Group into packages only when the text names areas.
    - **A DDD domain model.** Each bounded context is a package; aggregate roots, entities and value objects take their stereotypes; an aggregate owns its parts by composition; references between aggregates are associations to the root.
    - Where the source does not say how many instances of the holder point to one target, the holder's end of an association or aggregation is `*`, and the whole's end of a composition is `1`.
-5. **Produce the page.** The theme is `default` unless the user names another (`alt`, or the path of their own theme file):
+5. **Choose the theme, then produce the page.** Run `python3 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/project_theme.py" get`: it prints the project's theme. A theme the user names in this request wins for this page and leaves the recorded one as it is. Read `${CLAUDE_PLUGIN_ROOT}/shared/references/theme-choice.md` and follow it only when `get` prints nothing (exit 3: no theme chosen yet), fails (exit 1), or the user asks to change the project's theme from now on. Pass the theme to `--theme`:
    ```
-   python3 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/artifact_page.py" --type uml-class-diagram --model <name>.uml.json --theme default --out <name>.html
+   python3 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/artifact_page.py" --type uml-class-diagram --model <name>.uml.json --theme <theme> --out <name>.html
    ```
    On success it prints the page path. On failure it writes nothing and lists every problem: fix the model and run it again. Never patch the page.
 6. **Report** the page path and the model path, and say what was drawn in a sentence. The page loads its layout library from a CDN when opened (and the fonts of a theme that uses Google Fonts); offline it falls back to a simple grid, and says so. Publish it as an artifact only when the session can and the user wants it.
