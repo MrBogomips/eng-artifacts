@@ -1,0 +1,121 @@
+{
+ "title": "Six boxes and a participant outside",
+ "boxes": [
+  {
+   "id": "b1",
+   "label": "Module One"
+  },
+  {
+   "id": "b2",
+   "label": "Module Two"
+  },
+  {
+   "id": "b3",
+   "label": "Module Three"
+  },
+  {
+   "id": "b4",
+   "label": "Module Four"
+  },
+  {
+   "id": "b5",
+   "label": "Module Five"
+  },
+  {
+   "id": "b6",
+   "label": "Module Six"
+  }
+ ],
+ "participants": [
+  {
+   "name": "P1",
+   "kind": "lifeline",
+   "type": "Service 1",
+   "box": "b1"
+  },
+  {
+   "name": "P2",
+   "kind": "lifeline",
+   "type": "Service 2",
+   "box": "b2"
+  },
+  {
+   "name": "P3",
+   "kind": "lifeline",
+   "type": "Service 3",
+   "box": "b3"
+  },
+  {
+   "name": "P4",
+   "kind": "lifeline",
+   "type": "Service 4",
+   "box": "b4"
+  },
+  {
+   "name": "P5",
+   "kind": "lifeline",
+   "type": "Service 5",
+   "box": "b5"
+  },
+  {
+   "name": "P6",
+   "kind": "lifeline",
+   "type": "Service 6",
+   "box": "b6"
+  },
+  {
+   "name": "External",
+   "kind": "lifeline",
+   "type": "Third party"
+  }
+ ],
+ "interactions": [
+  {
+   "name": "Chain",
+   "steps": [
+    {
+     "message": "call 1",
+     "kind": "sync",
+     "from": "P1",
+     "to": "P2",
+     "reply": true
+    },
+    {
+     "message": "call 2",
+     "kind": "sync",
+     "from": "P2",
+     "to": "P3",
+     "reply": true
+    },
+    {
+     "message": "call 3",
+     "kind": "sync",
+     "from": "P3",
+     "to": "P4",
+     "reply": true
+    },
+    {
+     "message": "call 4",
+     "kind": "sync",
+     "from": "P4",
+     "to": "P5",
+     "reply": true
+    },
+    {
+     "message": "call 5",
+     "kind": "sync",
+     "from": "P5",
+     "to": "P6",
+     "reply": true
+    },
+    {
+     "message": "call out",
+     "kind": "sync",
+     "from": "P6",
+     "to": "External",
+     "reply": "ack"
+    }
+   ]
+  }
+ ]
+}

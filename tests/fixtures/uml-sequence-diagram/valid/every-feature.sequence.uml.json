@@ -1,0 +1,93 @@
+{
+  "title": "Checkout, every notation feature",
+  "description": "A fictional order flow that uses every kind of message, every operator, two interactions, boxes, notes and states",
+  "boxes": [
+    { "id": "web", "label": "Web tier" },
+    { "id": "orders", "label": "Orders module" },
+    { "id": "billing", "label": "Billing module" },
+    { "id": "stock", "label": "Stock module" },
+    { "id": "messaging", "label": "Messaging module" },
+    { "id": "audit", "label": "Audit module" }
+  ],
+  "participants": [
+    { "name": "User", "kind": "actor" },
+    { "name": "Gateway", "kind": "lifeline", "type": "ApiGateway", "box": "web", "stereotypes": ["api"] },
+    { "name": "Orders", "kind": "lifeline", "type": "OrderService", "box": "orders" },
+    { "name": "Billing", "kind": "lifeline", "type": "BillingService", "box": "billing" },
+    { "name": "Stock", "kind": "lifeline", "type": "StockService", "box": "stock" },
+    { "name": "Reservation", "kind": "lifeline", "type": "Reservation", "box": "stock" },
+    { "name": "Notifier", "kind": "lifeline", "type": "NotificationCenter", "box": "messaging" },
+    { "name": "Mailer", "kind": "lifeline", "box": "messaging", "stereotypes": ["queue"] },
+    { "name": "Audit", "kind": "lifeline", "type": "AuditLog", "box": "audit" },
+    { "name": "PaymentProvider", "kind": "lifeline", "type": "Payment API" }
+  ],
+  "interactions": [
+    {
+      "name": "Checkout",
+      "steps": [
+        { "message": "nightly cleanup fired", "kind": "async", "found": true, "to": "Orders" },
+        { "message": "submit order", "kind": "sync", "from": "User", "to": "Gateway",
+          "steps": [
+            { "message": "create order for the shopping cart with its coupons and delivery address", "kind": "sync", "from": "Gateway", "to": "Orders",
+              "steps": [
+                { "message": "validate", "kind": "sync", "from": "Orders", "to": "Orders",
+                  "steps": [ { "message": "check totals", "kind": "sync", "from": "Orders", "to": "Orders", "reply": true } ],
+                  "reply": true },
+                { "message": "reserve items", "kind": "sync", "from": "Orders", "to": "Stock",
+                  "steps": [ { "message": "new", "kind": "create", "from": "Stock", "to": "Reservation" } ],
+                  "reply": "reservation id" },
+                { "state": "Reserved", "on": "Reservation" },
+                { "fragment": "alt", "operands": [
+                  { "guard": "payment accepted", "steps": [
+                    { "message": "charge", "kind": "sync", "from": "Orders", "to": "Billing",
+                      "steps": [ { "message": "authorize", "kind": "sync", "from": "Billing", "to": "PaymentProvider", "reply": "approved" } ],
+                      "reply": "receipt" },
+                    { "fragment": "opt", "operands": [
+                      { "guard": "has coupon", "steps": [ { "message": "apply coupon", "kind": "sync", "from": "Orders", "to": "Billing", "reply": true } ] } ] }
+                  ] },
+                  { "guard": "declined", "steps": [
+                    { "message": "release", "kind": "async", "from": "Orders", "to": "Stock" },
+                    { "destroy": "Reservation", "by": "Stock" }
+                  ] }
+                ] },
+                { "fragment": "loop", "operands": [
+                  { "guard": "for each item", "steps": [ { "message": "ship item", "kind": "async", "from": "Orders", "to": "Stock" } ] } ] },
+                { "fragment": "par", "operands": [
+                  { "steps": [ { "message": "send email", "kind": "async", "from": "Orders", "to": "Notifier" } ] },
+                  { "steps": [ { "message": "log order", "kind": "async", "from": "Orders", "to": "Audit" } ] }
+                ] },
+                { "fragment": "break", "operands": [
+                  { "guard": "out of stock", "steps": [ { "message": "alert operations", "kind": "async", "from": "Orders", "lost": true } ] } ] },
+                { "fragment": "critical", "operands": [
+                  { "guard": "same transaction", "steps": [
+                    { "message": "write ledger", "kind": "sync", "from": "Orders", "to": "Billing", "reply": true },
+                    { "note": "The ledger entry and the order are committed together", "over": ["Orders", "Billing"], "stereotype": "rule" }
+                  ] } ] },
+                { "note": "Only the public interface is called", "leftOf": "Gateway" },
+                { "note": "Sandbox only", "rightOf": "PaymentProvider" },
+                { "state": "Paid", "on": "Orders" },
+                { "ref": "Send receipt", "over": ["Notifier", "Mailer"],
+                  "in": [ { "gate": "receipt", "from": "Orders", "message": "receipt", "kind": "async" } ],
+                  "out": [ { "gate": "sent", "to": "Orders", "message": "receipt sent", "kind": "async" } ] },
+                { "ref": "Audit trail", "over": ["Audit"], "external": true },
+                { "destroy": "Mailer" }
+              ],
+              "reply": "order id" }
+          ],
+          "reply": "201 created" }
+      ]
+    },
+    {
+      "name": "Send receipt",
+      "gates": ["receipt", "sent"],
+      "steps": [
+        { "message": "receipt", "kind": "async", "fromGate": "receipt", "to": "Notifier",
+          "steps": [
+            { "message": "render", "kind": "sync", "from": "Notifier", "to": "Mailer", "reply": "html" },
+            { "message": "deliver", "kind": "async", "from": "Mailer", "lost": true },
+            { "message": "receipt sent", "kind": "async", "from": "Notifier", "toGate": "sent" }
+          ] }
+      ]
+    }
+  ]
+}

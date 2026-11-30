@@ -1,0 +1,47 @@
+{
+ "title": "t",
+ "participants": [
+  {
+   "name": "A",
+   "kind": "lifeline"
+  },
+  {
+   "name": "B",
+   "kind": "lifeline"
+  }
+ ],
+ "interactions": [
+  {
+   "name": "main",
+   "steps": [
+    {
+     "fragment": "opt",
+     "operands": [
+      {
+       "guard": "a",
+       "steps": [
+        {
+         "message": "m",
+         "kind": "sync",
+         "from": "A",
+         "to": "B"
+        }
+       ]
+      },
+      {
+       "guard": "b",
+       "steps": [
+        {
+         "message": "m",
+         "kind": "sync",
+         "from": "A",
+         "to": "B"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

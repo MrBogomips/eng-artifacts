@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Page assembly: every valid ERD, UML class, object and package diagram fixture builds under the default, the alternate and a project theme;
+# Page assembly: every valid ERD, UML class, object, package and sequence diagram fixture builds under the default, the alternate and a project theme;
 # an incomplete theme is rejected listing every missing token; invalid models write no file; every
 # external script URL in a produced page is on an allowed CDN and pinned to an exact version.
 set -u
@@ -131,6 +131,40 @@ for f in "$ROOT"/tests/fixtures/uml-package-diagram/invalid/*.package.uml.json; 
     msg=$(python3 -I "$ASM" --type uml-package-diagram --model "$f" --out "$out" 2>&1) && fail "assembler:uml-package-diagram/invalid/$name" "accepted"
     [ ! -e "$out" ] || fail "assembler:uml-package-diagram/invalid/$name" "a page was written"
     printf '%s' "$msg" | grep -q "error: .*$name.package.uml.json: " || fail "assembler:uml-package-diagram/invalid/$name" "no error naming the model: $msg"
+done
+
+# every valid UML sequence diagram fixture builds under the same three themes (its validator is
+# scripts/uml_sequence_diagram_model.py): no external script, the shared UML scripts inlined once, the
+# layout helper before the renderer
+for f in "$ROOT"/tests/fixtures/uml-sequence-diagram/valid/*.sequence.uml.json; do
+    name=$(basename "$f" .sequence.uml.json)
+    for theme in default alt "$PROJECT"; do
+        tname=$(basename "$theme" .css)
+        out="$TMP/sequence-$name-$tname.html"
+        label="assembler:uml-sequence-diagram/$name/$tname"
+        msg=$(python3 -I "$ASM" --type uml-sequence-diagram --model "$f" --theme "$theme" --out "$out" 2>&1) || { fail "$label" "build failed: $msg"; continue; }
+        [ -s "$out" ] || { fail "$label" "no page written"; continue; }
+        check_page "$out" "$label"
+        grep -q 'data-type="uml-sequence-diagram"' "$out" || fail "$label" "the page does not carry its type"
+        grep -q 'id="view-options"' "$out" || fail "$label" "the page has no view-options slot"
+        [ "$(grep -c 'U.layoutElk = ' "$out")" = 1 ] && [ "$(grep -c 'U.drawNode = ' "$out")" = 1 ] || fail "$label" "the shared UML scripts are not inlined exactly once"
+        grep -qE '<script[^>]* src=' "$out" && fail "$label" "the page loads an external script, which the sequence diagram does not need"
+        python3 -I - "$out" <<'PY' || fail "$label" "the layout helper is not inlined once, before the renderer"
+import sys
+t = open(sys.argv[1]).read()
+lay, rend = t.find("S.layout = "), t.find("A.register('uml-sequence-diagram'")
+sys.exit(0 if t.count("S.layout = ") == 1 and 0 < lay < rend else 1)
+PY
+    done
+done
+
+# invalid UML sequence diagram models: nothing written, the validator's message shown
+for f in "$ROOT"/tests/fixtures/uml-sequence-diagram/invalid/*.sequence.uml.json; do
+    name=$(basename "$f" .sequence.uml.json)
+    out="$TMP/sequence-invalid-$name.html"
+    msg=$(python3 -I "$ASM" --type uml-sequence-diagram --model "$f" --out "$out" 2>&1) && fail "assembler:uml-sequence-diagram/invalid/$name" "accepted"
+    [ ! -e "$out" ] || fail "assembler:uml-sequence-diagram/invalid/$name" "a page was written"
+    printf '%s' "$msg" | grep -q "error: .*$name.sequence.uml.json: " || fail "assembler:uml-sequence-diagram/invalid/$name" "no error naming the model: $msg"
 done
 
 # invalid UML models: nothing written, the validator's message shown

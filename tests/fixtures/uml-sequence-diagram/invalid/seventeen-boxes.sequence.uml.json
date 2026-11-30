@@ -1,0 +1,96 @@
+{
+ "title": "t",
+ "participants": [
+  {
+   "name": "A",
+   "kind": "lifeline"
+  },
+  {
+   "name": "B",
+   "kind": "lifeline"
+  }
+ ],
+ "interactions": [
+  {
+   "name": "main",
+   "steps": [
+    {
+     "message": "m",
+     "kind": "sync",
+     "from": "A",
+     "to": "B"
+    }
+   ]
+  }
+ ],
+ "boxes": [
+  {
+   "id": "b0",
+   "label": "Box 0"
+  },
+  {
+   "id": "b1",
+   "label": "Box 1"
+  },
+  {
+   "id": "b2",
+   "label": "Box 2"
+  },
+  {
+   "id": "b3",
+   "label": "Box 3"
+  },
+  {
+   "id": "b4",
+   "label": "Box 4"
+  },
+  {
+   "id": "b5",
+   "label": "Box 5"
+  },
+  {
+   "id": "b6",
+   "label": "Box 6"
+  },
+  {
+   "id": "b7",
+   "label": "Box 7"
+  },
+  {
+   "id": "b8",
+   "label": "Box 8"
+  },
+  {
+   "id": "b9",
+   "label": "Box 9"
+  },
+  {
+   "id": "b10",
+   "label": "Box 10"
+  },
+  {
+   "id": "b11",
+   "label": "Box 11"
+  },
+  {
+   "id": "b12",
+   "label": "Box 12"
+  },
+  {
+   "id": "b13",
+   "label": "Box 13"
+  },
+  {
+   "id": "b14",
+   "label": "Box 14"
+  },
+  {
+   "id": "b15",
+   "label": "Box 15"
+  },
+  {
+   "id": "b16",
+   "label": "Box 16"
+  }
+ ]
+}

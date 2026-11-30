@@ -1,0 +1,14 @@
+{
+  "title": "An external reference",
+  "participants": [
+    { "name": "Portal", "kind": "lifeline" },
+    { "name": "Archive", "kind": "lifeline" }
+  ],
+  "interactions": [
+    { "name": "Close case",
+      "steps": [
+        { "message": "close", "kind": "sync", "from": "Portal", "to": "Archive", "reply": true },
+        { "ref": "Retention policy", "over": ["Archive"], "external": true }
+      ] }
+  ]
+}

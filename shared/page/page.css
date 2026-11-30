@@ -253,6 +253,38 @@ body {
 .node-group:focus { outline: none; }
 .node-group:focus-visible .focus-ring { visibility: visible; }
 .node-group { cursor: pointer; }
+/* the same ring on a connector that a type makes reachable by keyboard (A.hl.link, option focusable) */
+.edge-group:focus { outline: none; }
+.edge-group:focus-visible .focus-ring { visibility: visible; }
+
+/* head strip (chrome.js, A.headStrip): a type's head row kept at the top of the drawing frame while the
+   page scrolls past it, on the frame's ground under the page head; its drawing is the type's own */
+.head-strip { position: fixed; z-index: 1; overflow: hidden; pointer-events: none; background: var(--surface);
+              border-bottom: 1px solid var(--grid); }
+.head-strip-svg { display: block; max-width: none; overflow: hidden; }
+
+/* interaction notation (UML sequence): the lifeline, the frame of a combined fragment, an interaction
+   use and an interaction, the tag at its corner, the dashed separator between operands, a note and a
+   state invariant. Existing roles only: the line, the node body, the surface, the data face. The frame
+   is scoped to the drawing, because .frame is also the class of the page's drawing frame. */
+.lifeline   { fill: none; stroke: var(--line); stroke-width: var(--stroke); stroke-dasharray: 5 4; }
+svg .frame  { fill: none; stroke: var(--line); stroke-width: var(--stroke); }
+svg .frame.ref { fill: var(--node); }
+.frame-tag  { fill: var(--surface); stroke: var(--line); stroke-width: var(--stroke); }
+.t-frame    { font-family: var(--font-data); font-size: 11px; font-weight: 600; fill: var(--ink); }
+.t-guard    { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.frame-sep  { fill: none; stroke: var(--line); stroke-width: var(--stroke); stroke-dasharray: 7 5; }
+.note       { fill: color-mix(in oklab, var(--c, var(--accent)) var(--fill-mix), var(--node));
+              stroke: var(--line); stroke-width: var(--stroke); }
+.state-box  { fill: color-mix(in oklab, var(--c, var(--accent)) var(--fill-mix), var(--node));
+              stroke: var(--line); stroke-width: var(--stroke); }
+/* the frames, notes and state boxes of an interaction are not highlighted, so they dim with the rest */
+.hovering .frag, .hovering .note-group, .hovering .state-group { opacity: var(--dim); }
+.frag, .note-group, .state-group { transition: opacity .12s; }
+@media (prefers-reduced-motion: reduce) { .frag, .note-group, .state-group { transition: none; } }
+/* what a participant's highlight reaches besides its outline: its lifeline and its destroy mark */
+.node-group.hl .lifeline, .node-group.hl .notation, .node-group.hl .frame, .edge-group.hl .frame
+            { stroke: var(--mark); stroke-width: calc(var(--stroke) + 0.75px); }
 
 /* a boundary around nodes that belong together */
 .boundary  { fill: color-mix(in oklab, var(--ink) 3%, var(--surface));

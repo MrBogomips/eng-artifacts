@@ -1,0 +1,668 @@
+{
+ "title": "Intimazione di pagamento",
+ "description": "Come i moduli di Concessioni Digitali collaborano quando Finanza manda un'intimazione a un concessionario moroso",
+ "boxes": [
+  {
+   "id": "finanza",
+   "label": "Concessioni.Finanza"
+  },
+  {
+   "id": "documenti",
+   "label": "Concessioni.Documenti"
+  },
+  {
+   "id": "comunicazioni",
+   "label": "Concessioni.Comunicazioni"
+  },
+  {
+   "id": "messaging",
+   "label": "Concessioni.Messaging"
+  },
+  {
+   "id": "notifiche",
+   "label": "Concessioni.Notifiche"
+  },
+  {
+   "id": "piattaforma",
+   "label": "Concessioni.Piattaforma"
+  }
+ ],
+ "participants": [
+  {
+   "name": "Operatore",
+   "kind": "actor"
+  },
+  {
+   "name": "Firmatario",
+   "kind": "actor"
+  },
+  {
+   "name": "Finanza",
+   "kind": "lifeline",
+   "type": "morosità",
+   "box": "finanza",
+   "stereotypes": [
+    "modulo"
+   ]
+  },
+  {
+   "name": "Documenti",
+   "kind": "lifeline",
+   "type": "documentale e firma",
+   "box": "documenti",
+   "stereotypes": [
+    "modulo"
+   ]
+  },
+  {
+   "name": "Documento",
+   "kind": "lifeline",
+   "type": "Documento",
+   "box": "documenti"
+  },
+  {
+   "name": "RichiestaFirma",
+   "kind": "lifeline",
+   "type": "Richiesta di firma",
+   "box": "documenti"
+  },
+  {
+   "name": "Comunicazioni",
+   "kind": "lifeline",
+   "type": "comunicazioni",
+   "box": "comunicazioni",
+   "stereotypes": [
+    "modulo"
+   ]
+  },
+  {
+   "name": "Comunicazione",
+   "kind": "lifeline",
+   "type": "Comunicazione",
+   "box": "comunicazioni"
+  },
+  {
+   "name": "Messaging",
+   "kind": "lifeline",
+   "type": "Outbox",
+   "box": "messaging",
+   "stereotypes": [
+    "modulo"
+   ]
+  },
+  {
+   "name": "Notifiche",
+   "kind": "lifeline",
+   "type": "Centro notifiche",
+   "box": "notifiche",
+   "stereotypes": [
+    "modulo"
+   ]
+  },
+  {
+   "name": "Piattaforma",
+   "kind": "lifeline",
+   "type": "utenze",
+   "box": "piattaforma",
+   "stereotypes": [
+    "modulo"
+   ]
+  },
+  {
+   "name": "Protocollo",
+   "kind": "lifeline",
+   "type": "Protocollo e PEC (esterno)"
+  },
+  {
+   "name": "Posta",
+   "kind": "lifeline",
+   "type": "Server di posta (esterno)"
+  }
+ ],
+ "interactions": [
+  {
+   "name": "Intimazione di pagamento",
+   "steps": [
+    {
+     "message": "termine di pagamento scaduto",
+     "kind": "async",
+     "to": "Finanza",
+     "found": true,
+     "steps": [
+      {
+       "message": "genera atto dal modello",
+       "kind": "sync",
+       "from": "Finanza",
+       "to": "Documenti",
+       "steps": [
+        {
+         "message": "crea bozza (versione 1)",
+         "kind": "create",
+         "from": "Documenti",
+         "to": "Documento"
+        }
+       ],
+       "reply": "identificativo documento"
+      },
+      {
+       "fragment": "critical",
+       "operands": [
+        {
+         "guard": "stessa transazione del dato",
+         "steps": [
+          {
+           "message": "scrivi avviso per l'operatore",
+           "kind": "sync",
+           "from": "Finanza",
+           "to": "Messaging",
+           "reply": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "note": "Un avviso è scritto in Outbox nella stessa transazione del dato",
+       "over": [
+        "Messaging"
+       ],
+       "stereotype": "regola"
+      },
+      {
+       "ref": "Consegna avviso",
+       "over": [
+        "Messaging",
+        "Notifiche",
+        "Piattaforma"
+       ],
+       "in": [
+        {
+         "gate": "avviso",
+         "from": "Messaging",
+         "message": "avviso all'operatore",
+         "kind": "async"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "message": "avvia la richiesta di firma",
+     "kind": "sync",
+     "from": "Operatore",
+     "to": "Documenti",
+     "steps": [
+      {
+       "message": "crea richiesta di firma",
+       "kind": "create",
+       "from": "Documenti",
+       "to": "RichiestaFirma"
+      },
+      {
+       "fragment": "critical",
+       "operands": [
+        {
+         "guard": "stessa transazione del dato",
+         "steps": [
+          {
+           "message": "scrivi avviso per il firmatario",
+           "kind": "sync",
+           "from": "Documenti",
+           "to": "Messaging",
+           "reply": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "ref": "Consegna avviso",
+       "over": [
+        "Messaging",
+        "Notifiche",
+        "Piattaforma"
+       ],
+       "in": [
+        {
+         "gate": "avviso",
+         "from": "Messaging",
+         "message": "avviso al firmatario",
+         "kind": "async"
+        }
+       ]
+      }
+     ],
+     "reply": "richiesta avviata"
+    },
+    {
+     "fragment": "break",
+     "operands": [
+      {
+       "guard": "il Firmatario rifiuta",
+       "steps": [
+        {
+         "message": "rifiuta la firma",
+         "kind": "sync",
+         "from": "Firmatario",
+         "to": "Documenti",
+         "steps": [
+          {
+           "destroy": "RichiestaFirma",
+           "by": "Documenti"
+          },
+          {
+           "fragment": "critical",
+           "operands": [
+            {
+             "guard": "stessa transazione del dato",
+             "steps": [
+              {
+               "message": "scrivi avviso per l'istruttore",
+               "kind": "sync",
+               "from": "Documenti",
+               "to": "Messaging",
+               "reply": true
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "ref": "Consegna avviso",
+           "over": [
+            "Messaging",
+            "Notifiche",
+            "Piattaforma"
+           ],
+           "in": [
+            {
+             "gate": "avviso",
+             "from": "Messaging",
+             "message": "avviso all'istruttore",
+             "kind": "async"
+            }
+           ]
+          }
+         ],
+         "reply": "richiesta chiusa"
+        },
+        {
+         "note": "Il flusso termina qui: nessun altro passo avviene",
+         "over": [
+          "Documenti"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "message": "carica il file firmato",
+     "kind": "sync",
+     "from": "Firmatario",
+     "to": "Documenti",
+     "steps": [
+      {
+       "message": "registra la versione firmata (versione 2)",
+       "kind": "sync",
+       "from": "Documenti",
+       "to": "Documenti",
+       "reply": true
+      },
+      {
+       "message": "controlla l'integrità della firma",
+       "kind": "sync",
+       "from": "Documenti",
+       "to": "Documenti",
+       "reply": true
+      }
+     ],
+     "reply": "firma registrata"
+    },
+    {
+     "state": "Firmato",
+     "on": "Documento"
+    },
+    {
+     "message": "protocolla l'atto a mano",
+     "kind": "async",
+     "from": "Operatore",
+     "to": "Protocollo"
+    },
+    {
+     "note": "Il sistema di protocollo e PEC non è integrato: l'operatore lo usa a mano",
+     "over": [
+      "Protocollo"
+     ],
+     "stereotype": "regola"
+    },
+    {
+     "message": "registra gli estremi di protocollo sulla versione 2",
+     "kind": "sync",
+     "from": "Operatore",
+     "to": "Documenti",
+     "reply": true
+    },
+    {
+     "message": "predispone la comunicazione dalla scheda della morosità",
+     "kind": "sync",
+     "from": "Operatore",
+     "to": "Finanza",
+     "steps": [
+      {
+       "message": "crea comunicazione (contesto, destinatari, documento principale per identificativo e versione)",
+       "kind": "sync",
+       "from": "Finanza",
+       "to": "Comunicazioni",
+       "steps": [
+        {
+         "message": "crea",
+         "kind": "create",
+         "from": "Comunicazioni",
+         "to": "Comunicazione"
+        },
+        {
+         "message": "verifica versione, firma e protocollo",
+         "kind": "sync",
+         "from": "Comunicazioni",
+         "to": "Documenti",
+         "reply": "esito della verifica"
+        },
+        {
+         "state": "Pronta per l'invio",
+         "on": "Comunicazione"
+        },
+        {
+         "note": "«Pronta» non spedisce nulla",
+         "over": [
+          "Comunicazione"
+         ]
+        }
+       ],
+       "reply": "identificativo comunicazione"
+      }
+     ],
+     "reply": true
+    },
+    {
+     "note": "Documenti avvisa tramite Notifiche; Comunicazioni usa Documenti senza che Documenti dipenda da Comunicazioni",
+     "over": [
+      "Comunicazioni"
+     ],
+     "stereotype": "regola"
+    },
+    {
+     "message": "spedisce via PEC",
+     "kind": "async",
+     "from": "Operatore",
+     "to": "Protocollo"
+    },
+    {
+     "message": "registra la spedizione",
+     "kind": "sync",
+     "from": "Operatore",
+     "to": "Comunicazioni",
+     "steps": [
+      {
+       "state": "Inviata, in attesa di ricevute",
+       "on": "Comunicazione"
+      }
+     ],
+     "reply": true
+    },
+    {
+     "fragment": "loop",
+     "operands": [
+      {
+       "guard": "per ogni destinatario",
+       "steps": [
+        {
+         "fragment": "par",
+         "operands": [
+          {
+           "steps": [
+            {
+             "message": "carica la ricevuta di accettazione",
+             "kind": "sync",
+             "from": "Operatore",
+             "to": "Comunicazioni",
+             "steps": [
+              {
+               "message": "conserva la ricevuta (immutabile)",
+               "kind": "sync",
+               "from": "Comunicazioni",
+               "to": "Documenti",
+               "reply": true
+              }
+             ],
+             "reply": true
+            }
+           ]
+          },
+          {
+           "steps": [
+            {
+             "message": "carica la ricevuta di consegna",
+             "kind": "sync",
+             "from": "Operatore",
+             "to": "Comunicazioni",
+             "steps": [
+              {
+               "message": "conserva la ricevuta (immutabile)",
+               "kind": "sync",
+               "from": "Comunicazioni",
+               "to": "Documenti",
+               "reply": true
+              }
+             ],
+             "reply": true
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "fragment": "alt",
+     "operands": [
+      {
+       "guard": "tutti hanno ricevuto",
+       "steps": [
+        {
+         "state": "Consegnata",
+         "on": "Comunicazione"
+        }
+       ]
+      },
+      {
+       "guard": "un destinatario non ha ricevuto",
+       "steps": [
+        {
+         "state": "Esito negativo",
+         "on": "Comunicazione"
+        },
+        {
+         "fragment": "critical",
+         "operands": [
+          {
+           "guard": "stessa transazione del dato",
+           "steps": [
+            {
+             "message": "scrivi avviso di anomalia per chi ha predisposto",
+             "kind": "sync",
+             "from": "Comunicazioni",
+             "to": "Messaging",
+             "reply": true
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "ref": "Consegna avviso",
+         "over": [
+          "Messaging",
+          "Notifiche",
+          "Piattaforma"
+         ],
+         "in": [
+          {
+           "gate": "avviso",
+           "from": "Messaging",
+           "message": "avviso di anomalia",
+           "kind": "async"
+          }
+         ]
+        },
+        {
+         "note": "Il reinvio è una nuova spedizione esplicita ai soli destinatari con esito negativo",
+         "over": [
+          "Comunicazioni"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "message": "legge esito e ricevuta per identificativo",
+     "kind": "sync",
+     "from": "Finanza",
+     "to": "Comunicazioni",
+     "reply": "esito e ricevuta"
+    },
+    {
+     "note": "Comunicazioni non dichiara mai «notificato»: lo decide il procedimento",
+     "over": [
+      "Comunicazioni"
+     ],
+     "stereotype": "regola"
+    },
+    {
+     "message": "qualifica la consegna come evidenza di notificazione",
+     "kind": "sync",
+     "from": "Operatore",
+     "to": "Finanza",
+     "steps": [
+      {
+       "message": "calcola la decorrenza dei 10 giorni dalla data di consegna",
+       "kind": "sync",
+       "from": "Finanza",
+       "to": "Finanza",
+       "reply": true
+      }
+     ],
+     "reply": true
+    }
+   ]
+  },
+  {
+   "name": "Consegna avviso",
+   "gates": [
+    "avviso"
+   ],
+   "steps": [
+    {
+     "message": "avviso (chiave dell'evento, riferimento, descrizione, collegamento, destinatari)",
+     "kind": "async",
+     "to": "Notifiche",
+     "fromGate": "avviso",
+     "steps": [
+      {
+       "fragment": "loop",
+       "operands": [
+        {
+         "guard": "per ogni destinatario",
+         "steps": [
+          {
+           "message": "verifica l'utenza",
+           "kind": "sync",
+           "from": "Notifiche",
+           "to": "Piattaforma",
+           "reply": "stato dell'utenza"
+          },
+          {
+           "fragment": "alt",
+           "operands": [
+            {
+             "guard": "utenza non attiva",
+             "steps": [
+              {
+               "message": "registra lo scarto nel log",
+               "kind": "async",
+               "from": "Notifiche",
+               "lost": true
+              }
+             ]
+            },
+            {
+             "guard": "utenza attiva",
+             "steps": [
+              {
+               "fragment": "alt",
+               "operands": [
+                {
+                 "guard": "chiave già presente",
+                 "steps": [
+                  {
+                   "note": "Nessuna notifica duplicata",
+                   "over": [
+                    "Notifiche"
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "guard": "chiave nuova",
+                 "steps": [
+                  {
+                   "message": "crea la notifica «da trattare»",
+                   "kind": "sync",
+                   "from": "Notifiche",
+                   "to": "Notifiche",
+                   "reply": true
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "fragment": "opt",
+               "operands": [
+                {
+                 "guard": "ha scelto l'email",
+                 "steps": [
+                  {
+                   "message": "invia email, senza attendere né tracciare l'esito",
+                   "kind": "async",
+                   "from": "Notifiche",
+                   "to": "Posta"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "note": "Aprire una notifica non chiude nulla: la risoluzione viene solo dal modulo di origine",
+       "over": [
+        "Notifiche"
+       ],
+       "stereotype": "regola"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

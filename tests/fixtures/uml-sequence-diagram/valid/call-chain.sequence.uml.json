@@ -1,0 +1,32 @@
+{
+  "title": "Order lookup",
+  "description": "One request from the controller down to the database",
+  "participants": [
+    { "name": "OrderController", "kind": "lifeline", "type": "OrderController" },
+    { "name": "OrderService", "kind": "lifeline", "type": "OrderService" },
+    { "name": "OrderRepository", "kind": "lifeline", "type": "OrderRepository" },
+    { "name": "Database", "kind": "lifeline" }
+  ],
+  "interactions": [
+    {
+      "name": "Get order",
+      "steps": [
+        { "message": "get(id)", "kind": "sync", "from": "OrderController", "to": "OrderService",
+          "steps": [
+            { "message": "find(id)", "kind": "sync", "from": "OrderService", "to": "OrderRepository",
+              "steps": [
+                { "message": "select order", "kind": "sync", "from": "OrderRepository", "to": "Database", "reply": "row" }
+              ],
+              "reply": "order" },
+            { "fragment": "alt", "operands": [
+              { "guard": "order found", "steps": [
+                { "note": "The service never returns a partial order", "over": ["OrderService"] } ] },
+              { "guard": "not found", "steps": [
+                { "message": "throw NotFound", "kind": "async", "from": "OrderService", "to": "OrderController" } ] }
+            ] }
+          ],
+          "reply": "200 order" }
+      ]
+    }
+  ]
+}

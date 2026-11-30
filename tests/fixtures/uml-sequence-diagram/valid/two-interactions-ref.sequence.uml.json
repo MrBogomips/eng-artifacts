@@ -1,0 +1,27 @@
+{
+  "title": "Two interactions with a reference and gates",
+  "boxes": [ { "id": "front", "label": "Front" }, { "id": "back", "label": "Back" } ],
+  "participants": [
+    { "name": "Shop", "kind": "lifeline", "type": "Shop", "box": "front" },
+    { "name": "Mailer", "kind": "lifeline", "type": "Mailer", "box": "back" },
+    { "name": "Relay", "kind": "lifeline", "type": "Relay", "box": "back" }
+  ],
+  "interactions": [
+    { "name": "Order shipped",
+      "steps": [
+        { "message": "ship", "kind": "sync", "from": "Shop", "to": "Shop", "reply": true },
+        { "ref": "Send mail", "over": ["Mailer", "Relay"],
+          "in": [ { "gate": "mail", "from": "Shop", "message": "tracking mail", "kind": "async" } ],
+          "out": [ { "gate": "done", "to": "Shop", "message": "mail sent", "kind": "async" } ] },
+        { "ref": "Send mail", "over": ["Mailer", "Relay"],
+          "in": [ { "gate": "mail", "from": "Shop", "message": "survey mail", "kind": "async" } ] }
+      ] },
+    { "name": "Send mail", "gates": ["mail", "done"],
+      "steps": [
+        { "message": "mail", "kind": "async", "fromGate": "mail", "to": "Mailer",
+          "steps": [
+            { "message": "relay", "kind": "sync", "from": "Mailer", "to": "Relay", "reply": "250 ok" },
+            { "message": "done", "kind": "async", "from": "Mailer", "toGate": "done" } ] }
+      ] }
+  ]
+}

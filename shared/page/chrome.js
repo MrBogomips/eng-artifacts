@@ -84,6 +84,7 @@
     if (!svg || !base) return;
     svg.setAttribute('width', Math.round(base.w * scale));
     svg.setAttribute('height', Math.round(base.h * scale));
+    updateStrip();
   }
 
   function fitScale() {
@@ -206,6 +207,88 @@
     if (frame) { initPan(frame); initWheelAndPinch(frame); }
     applyScale();
   }
+
+  /* ---------- head strip ----------
+     An artifact type whose drawing is taller than the screen and whose rows are named by a head row (the
+     participants of a sequence diagram) declares them with A.headStrip(spec): one section per part of the
+     drawing that has its own head row, in drawing units:
+       spec.sections [{top, bottom, headTop, headBottom, draw, late}]
+         top, bottom          the vertical span of the section (an interaction's frame)
+         headTop, headBottom  the vertical span of its head row
+         draw(g)              adds the head row to the SVG group g, in the drawing's own coordinates
+         late [{y, draw}]     heads that join the row only once they have scrolled up behind the page head
+                              (a head placed lower in the drawing than the row): y is the drawing y of the
+                              bottom of the head, draw(g) adds it at the row's own height
+     While the page scrolls and the head row of a section has gone up behind the page head, one strip, fixed
+     under the page head and as wide as the frame, shows that section's head row at the current zoom and
+     horizontal scroll; it is pushed up as the section ends and gone when none applies. The strip is part of
+     the page, so it takes the mode and the theme with it. A type that never calls A.headStrip has no strip.
+     The spec is dropped with the drawing (reset), so a type declares it again on every drawing. */
+
+  var strip = null, stripSpec = null, stripShown = '', stripSvg = null;
+
+  function ensureStrip() {
+    if (strip) return;
+    strip = A.h('div', 'head-strip', []);
+    strip.hidden = true;
+    strip.setAttribute('aria-hidden', 'true');
+    stripSvg = A.el('svg', { 'class': 'head-strip-svg' }, []);
+    strip.appendChild(stripSvg);
+    A.hl.mirror(stripSvg);
+    document.body.appendChild(strip);
+    var frame = byId('frame');
+    if (frame) frame.addEventListener('scroll', updateStrip, { passive: true });
+    window.addEventListener('scroll', updateStrip, { passive: true });
+    window.addEventListener('resize', updateStrip);
+  }
+
+  function hideStrip() {
+    if (strip) strip.hidden = true;
+    stripShown = '';
+  }
+
+  function updateStrip() {
+    if (!strip || !stripSpec || !svg || !base) { hideStrip(); return; }
+    var frame = byId('frame'), head = document.querySelector('.page-head');
+    var fr = frame.getBoundingClientRect(), sr = svg.getBoundingClientRect();
+    var top = Math.max(0, head ? head.getBoundingClientRect().bottom : 0);
+    var active = -1;
+    stripSpec.sections.forEach(function (s, i) {
+      var headsBottom = sr.top + s.headBottom * scale, bottom = sr.top + s.bottom * scale;
+      if (headsBottom < top && bottom > top) active = i;
+    });
+    if (active < 0) { hideStrip(); return; }
+    var s = stripSpec.sections[active], ratio = Math.round(base.w * scale) / base.w, h = (s.headBottom - s.headTop) * ratio;
+    var late = (s.late || []).filter(function (l) { return sr.top + l.y * scale < top; });
+    var shownKey = active + ':' + (s.late || []).map(function (l) { return late.indexOf(l) >= 0 ? 1 : 0; }).join('');
+    if (stripShown !== shownKey) {
+      stripSvg.textContent = '';
+      A.hl.dropAliases();
+      var g = A.el('g', {}, []);
+      stripSvg.appendChild(g);
+      s.draw(g);
+      late.forEach(function (l) { l.draw(g); });
+      stripShown = shownKey;
+    }
+    stripSvg.setAttribute('width', Math.round(base.w * ratio));
+    stripSvg.setAttribute('height', h);
+    stripSvg.setAttribute('preserveAspectRatio', 'none');
+    stripSvg.setAttribute('viewBox', '0 ' + s.headTop + ' ' + base.w + ' ' + (s.headBottom - s.headTop));
+    stripSvg.style.marginLeft = (sr.left - fr.left - frame.clientLeft) + 'px';
+    strip.style.left = (fr.left + frame.clientLeft) + 'px';
+    strip.style.width = frame.clientWidth + 'px';
+    strip.style.height = h + 'px';
+    strip.style.top = Math.min(top, sr.top + s.bottom * scale - h) + 'px';
+    strip.hidden = false;
+  }
+
+  A.headStrip = function (spec) {
+    ensureStrip();
+    A.hl.mirror(stripSvg); /* the registry forgets its mirrors with each drawing */
+    stripSpec = spec && spec.sections && spec.sections.length ? spec : null;
+    stripShown = '';
+    updateStrip();
+  };
 
   /* ---------- keyboard shortcuts ----------
      On the document, ignored while a text field has the focus and when Ctrl, Cmd or Alt is held (the
@@ -407,6 +490,8 @@
       showBelow();
       svg = null;
       base = null;
+      stripSpec = null;
+      hideStrip();
     },
     /* a drawing was mounted: take its drawn size from its viewBox and apply the current zoom */
     drawn: function (mount) {
