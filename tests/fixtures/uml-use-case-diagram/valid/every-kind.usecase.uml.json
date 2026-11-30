@@ -1,0 +1,172 @@
+{
+  "title": "Every relationship kind",
+  "subjects": [
+    {
+      "id": "front",
+      "name": "Shop front"
+    },
+    {
+      "id": "back",
+      "name": "Back office"
+    }
+  ],
+  "actors": [
+    {
+      "id": "customer",
+      "name": "Customer"
+    },
+    {
+      "id": "member",
+      "name": "Registered customer"
+    },
+    {
+      "id": "clerk",
+      "name": "Warehouse clerk"
+    },
+    {
+      "id": "payment",
+      "name": "Payment service",
+      "notation": "box"
+    }
+  ],
+  "useCases": [
+    {
+      "id": "browse",
+      "name": "Browse catalogue",
+      "subject": "front"
+    },
+    {
+      "id": "order",
+      "name": "Place order",
+      "subject": "front",
+      "extensionPoints": [
+        "payment",
+        "delivery"
+      ]
+    },
+    {
+      "id": "login",
+      "name": "Log in",
+      "subject": "front"
+    },
+    {
+      "id": "discount",
+      "name": "Apply discount",
+      "subject": "front"
+    },
+    {
+      "id": "pay",
+      "name": "Pay",
+      "subject": "front",
+      "abstract": true
+    },
+    {
+      "id": "card",
+      "name": "Pay by card",
+      "subject": "front"
+    },
+    {
+      "id": "voucher",
+      "name": "Pay by voucher",
+      "subject": "front"
+    },
+    {
+      "id": "track",
+      "name": "Track order",
+      "subject": "front"
+    },
+    {
+      "id": "ship",
+      "name": "Ship order",
+      "subject": "back"
+    },
+    {
+      "id": "restock",
+      "name": "Restock item",
+      "subject": "back"
+    },
+    {
+      "id": "export",
+      "name": "Export report"
+    }
+  ],
+  "relationships": [
+    {
+      "kind": "association",
+      "from": "customer",
+      "to": "browse",
+      "fromMultiplicity": "1",
+      "toMultiplicity": "*"
+    },
+    {
+      "kind": "association",
+      "from": "customer",
+      "to": "order"
+    },
+    {
+      "kind": "association",
+      "from": "member",
+      "to": "track"
+    },
+    {
+      "kind": "association",
+      "from": "order",
+      "to": "payment",
+      "fromMultiplicity": "0..1",
+      "toMultiplicity": "1..*"
+    },
+    {
+      "kind": "association",
+      "from": "clerk",
+      "to": "ship"
+    },
+    {
+      "kind": "association",
+      "from": "clerk",
+      "to": "restock"
+    },
+    {
+      "kind": "association",
+      "from": "clerk",
+      "to": "export"
+    },
+    {
+      "kind": "include",
+      "from": "order",
+      "to": "login"
+    },
+    {
+      "kind": "include",
+      "from": "track",
+      "to": "login"
+    },
+    {
+      "kind": "extend",
+      "from": "discount",
+      "to": "order",
+      "condition": "voucher entered",
+      "extensionPoint": "payment"
+    },
+    {
+      "kind": "extend",
+      "from": "restock",
+      "to": "ship",
+      "label": "stock low"
+    },
+    {
+      "kind": "generalization",
+      "from": "member",
+      "to": "customer"
+    },
+    {
+      "kind": "generalization",
+      "from": "card",
+      "to": "pay"
+    },
+    {
+      "kind": "generalization",
+      "from": "voucher",
+      "to": "pay"
+    }
+  ]
+}

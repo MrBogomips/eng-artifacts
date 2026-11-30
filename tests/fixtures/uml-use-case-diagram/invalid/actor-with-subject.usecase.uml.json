@@ -1,0 +1,29 @@
+{
+  "title": "Invalid",
+  "actors": [
+    {
+      "id": "a",
+      "name": "Actor",
+      "subject": "s"
+    }
+  ],
+  "useCases": [
+    {
+      "id": "u",
+      "name": "Use case"
+    }
+  ],
+  "relationships": [
+    {
+      "kind": "association",
+      "from": "a",
+      "to": "u"
+    }
+  ],
+  "subjects": [
+    {
+      "id": "s",
+      "name": "S"
+    }
+  ]
+}

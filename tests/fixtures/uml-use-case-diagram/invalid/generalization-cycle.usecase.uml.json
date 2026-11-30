@@ -1,0 +1,31 @@
+{
+  "title": "Invalid",
+  "actors": [
+    {
+      "id": "p",
+      "name": "P"
+    },
+    {
+      "id": "q",
+      "name": "Q"
+    }
+  ],
+  "useCases": [
+    {
+      "id": "u",
+      "name": "Use case"
+    }
+  ],
+  "relationships": [
+    {
+      "kind": "generalization",
+      "from": "p",
+      "to": "q"
+    },
+    {
+      "kind": "generalization",
+      "from": "q",
+      "to": "p"
+    }
+  ]
+}

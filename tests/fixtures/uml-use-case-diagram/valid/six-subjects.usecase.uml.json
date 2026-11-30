@@ -1,0 +1,99 @@
+{
+  "title": "Six subjects",
+  "subjects": [
+    {
+      "id": "s1",
+      "name": "Subject 1"
+    },
+    {
+      "id": "s2",
+      "name": "Subject 2"
+    },
+    {
+      "id": "s3",
+      "name": "Subject 3"
+    },
+    {
+      "id": "s4",
+      "name": "Subject 4"
+    },
+    {
+      "id": "s5",
+      "name": "Subject 5"
+    },
+    {
+      "id": "s6",
+      "name": "Subject 6"
+    }
+  ],
+  "actors": [
+    {
+      "id": "a",
+      "name": "Actor"
+    }
+  ],
+  "useCases": [
+    {
+      "id": "u1",
+      "name": "Use case 1",
+      "subject": "s1"
+    },
+    {
+      "id": "u2",
+      "name": "Use case 2",
+      "subject": "s2"
+    },
+    {
+      "id": "u3",
+      "name": "Use case 3",
+      "subject": "s3"
+    },
+    {
+      "id": "u4",
+      "name": "Use case 4",
+      "subject": "s4"
+    },
+    {
+      "id": "u5",
+      "name": "Use case 5",
+      "subject": "s5"
+    },
+    {
+      "id": "u6",
+      "name": "Use case 6",
+      "subject": "s6"
+    }
+  ],
+  "relationships": [
+    {
+      "kind": "association",
+      "from": "a",
+      "to": "u1"
+    },
+    {
+      "kind": "association",
+      "from": "a",
+      "to": "u2"
+    },
+    {
+      "kind": "association",
+      "from": "a",
+      "to": "u3"
+    },
+    {
+      "kind": "association",
+      "from": "a",
+      "to": "u4"
+    },
+    {
+      "kind": "association",
+      "from": "a",
+      "to": "u5"
+    },
+    {
+      "kind": "association",
+      "from": "a",
+      "to": "u6"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "title": "Invalid",
+  "actors": [
+    {
+      "id": "a",
+      "name": "Actor"
+    }
+  ],
+  "useCases": [
+    {
+      "id": "pay",
+      "name": "Pay"
+    },
+    {
+      "id": "ship",
+      "name": "Ship"
+    }
+  ],
+  "relationships": [
+    {
+      "kind": "association",
+      "from": "pay",
+      "to": "ship"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "title": "Two subjects",
+  "description": "Two systems and a use case outside both.",
+  "subjects": [
+    {
+      "id": "front",
+      "name": "Shop front"
+    },
+    {
+      "id": "back",
+      "name": "Back office"
+    }
+  ],
+  "actors": [
+    {
+      "id": "customer",
+      "name": "Customer"
+    },
+    {
+      "id": "clerk",
+      "name": "Warehouse clerk"
+    }
+  ],
+  "useCases": [
+    {
+      "id": "browse",
+      "name": "Browse catalogue",
+      "subject": "front"
+    },
+    {
+      "id": "order",
+      "name": "Place order",
+      "subject": "front"
+    },
+    {
+      "id": "ship",
+      "name": "Ship order",
+      "subject": "back"
+    },
+    {
+      "id": "report",
+      "name": "Export report"
+    }
+  ],
+  "relationships": [
+    {
+      "kind": "association",
+      "from": "customer",
+      "to": "browse"
+    },
+    {
+      "kind": "association",
+      "from": "customer",
+      "to": "order"
+    },
+    {
+      "kind": "association",
+      "from": "clerk",
+      "to": "ship"
+    },
+    {
+      "kind": "association",
+      "from": "clerk",
+      "to": "report"
+    }
+  ]
+}

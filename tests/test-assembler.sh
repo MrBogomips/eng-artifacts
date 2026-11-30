@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Page assembly: every valid ERD, UML class, object, package and sequence diagram fixture builds under the default, the alternate and a project theme;
+# Page assembly: every valid ERD, UML class, object, package, sequence and use case diagram fixture builds under the default, the alternate and a project theme;
 # an incomplete theme is rejected listing every missing token; invalid models write no file; every
 # external script URL in a produced page is on an allowed CDN and pinned to an exact version.
 set -u
@@ -165,6 +165,33 @@ for f in "$ROOT"/tests/fixtures/uml-sequence-diagram/invalid/*.sequence.uml.json
     msg=$(python3 -I "$ASM" --type uml-sequence-diagram --model "$f" --out "$out" 2>&1) && fail "assembler:uml-sequence-diagram/invalid/$name" "accepted"
     [ ! -e "$out" ] || fail "assembler:uml-sequence-diagram/invalid/$name" "a page was written"
     printf '%s' "$msg" | grep -q "error: .*$name.sequence.uml.json: " || fail "assembler:uml-sequence-diagram/invalid/$name" "no error naming the model: $msg"
+done
+
+# every valid UML use case diagram fixture builds under the same three themes (its validator is
+# scripts/uml_use_case_diagram_model.py), with the shared UML scripts inlined once and the actor figure
+# in the shared notation, not in the renderer
+for f in "$ROOT"/tests/fixtures/uml-use-case-diagram/valid/*.usecase.uml.json; do
+    name=$(basename "$f" .usecase.uml.json)
+    for theme in default alt "$PROJECT"; do
+        tname=$(basename "$theme" .css)
+        out="$TMP/usecase-$name-$tname.html"
+        label="assembler:uml-use-case-diagram/$name/$tname"
+        msg=$(python3 -I "$ASM" --type uml-use-case-diagram --model "$f" --theme "$theme" --out "$out" 2>&1) || { fail "$label" "build failed: $msg"; continue; }
+        [ -s "$out" ] || { fail "$label" "no page written"; continue; }
+        check_page "$out" "$label"
+        grep -q 'data-type="uml-use-case-diagram"' "$out" || fail "$label" "the page does not carry its type"
+        grep -q 'id="view-options"' "$out" || fail "$label" "the page has no view-options slot"
+        [ "$(grep -c 'U.layoutElk = ' "$out")" = 1 ] && [ "$(grep -c 'U.actorFigure = ' "$out")" = 1 ] || fail "$label" "the shared UML scripts are not inlined exactly once"
+    done
+done
+
+# invalid UML use case diagram models: nothing written, the validator's message shown
+for f in "$ROOT"/tests/fixtures/uml-use-case-diagram/invalid/*.usecase.uml.json; do
+    name=$(basename "$f" .usecase.uml.json)
+    out="$TMP/usecase-invalid-$name.html"
+    msg=$(python3 -I "$ASM" --type uml-use-case-diagram --model "$f" --out "$out" 2>&1) && fail "assembler:uml-use-case-diagram/invalid/$name" "accepted"
+    [ ! -e "$out" ] || fail "assembler:uml-use-case-diagram/invalid/$name" "a page was written"
+    printf '%s' "$msg" | grep -q "error: .*$name.usecase.uml.json: " || fail "assembler:uml-use-case-diagram/invalid/$name" "no error naming the model: $msg"
 done
 
 # invalid UML models: nothing written, the validator's message shown

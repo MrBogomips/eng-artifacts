@@ -1,0 +1,23 @@
+{
+  "title": "Invalid",
+  "actors": [
+    {
+      "id": "a",
+      "name": "Actor",
+      "notation": "icon"
+    }
+  ],
+  "useCases": [
+    {
+      "id": "u",
+      "name": "Use case"
+    }
+  ],
+  "relationships": [
+    {
+      "kind": "association",
+      "from": "a",
+      "to": "u"
+    }
+  ]
+}
