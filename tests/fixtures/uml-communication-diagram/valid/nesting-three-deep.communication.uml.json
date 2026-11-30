@@ -1,0 +1,65 @@
+{
+  "title": "Nesting three deep",
+  "lifelines": [
+    {
+      "name": "a",
+      "type": "A"
+    },
+    {
+      "name": "b",
+      "type": "B"
+    },
+    {
+      "name": "c",
+      "type": "C"
+    },
+    {
+      "name": "d",
+      "type": "D"
+    }
+  ],
+  "messages": [
+    {
+      "message": "one()",
+      "kind": "sync",
+      "from": "a",
+      "to": "b",
+      "steps": [
+        {
+          "message": "two()",
+          "kind": "sync",
+          "from": "b",
+          "to": "c",
+          "steps": [
+            {
+              "message": "three()",
+              "kind": "sync",
+              "from": "c",
+              "to": "d",
+              "reply": "ok"
+            },
+            {
+              "message": "four()",
+              "kind": "sync",
+              "from": "c",
+              "to": "d"
+            }
+          ],
+          "reply": true
+        },
+        {
+          "message": "five()",
+          "kind": "sync",
+          "from": "b",
+          "to": "d"
+        }
+      ]
+    },
+    {
+      "message": "six()",
+      "kind": "sync",
+      "from": "a",
+      "to": "d"
+    }
+  ]
+}

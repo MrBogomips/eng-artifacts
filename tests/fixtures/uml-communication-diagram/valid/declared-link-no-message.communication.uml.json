@@ -1,0 +1,41 @@
+{
+  "title": "A declared link with no message",
+  "lifelines": [
+    {
+      "name": "a",
+      "type": "A"
+    },
+    {
+      "name": "b",
+      "type": "B"
+    },
+    {
+      "name": "c",
+      "type": "C"
+    }
+  ],
+  "links": [
+    {
+      "from": "a",
+      "to": "c"
+    },
+    {
+      "from": "c",
+      "to": "c"
+    }
+  ],
+  "messages": [
+    {
+      "message": "x()",
+      "kind": "sync",
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "message": "y()",
+      "kind": "sync",
+      "from": "b",
+      "to": "c"
+    }
+  ]
+}

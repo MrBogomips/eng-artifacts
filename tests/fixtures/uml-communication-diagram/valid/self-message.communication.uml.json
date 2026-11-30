@@ -1,0 +1,30 @@
+{
+  "title": "Self message",
+  "lifelines": [
+    {
+      "name": "a",
+      "type": "A"
+    },
+    {
+      "name": "b",
+      "type": "B"
+    }
+  ],
+  "messages": [
+    {
+      "message": "run()",
+      "kind": "sync",
+      "from": "a",
+      "to": "b",
+      "steps": [
+        {
+          "message": "retry()",
+          "kind": "sync",
+          "from": "b",
+          "to": "b",
+          "reply": true
+        }
+      ]
+    }
+  ]
+}

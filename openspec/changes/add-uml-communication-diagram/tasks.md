@@ -1,0 +1,50 @@
+# Tasks
+
+## 1. Baseline of the adopted types
+
+- [x] 1.1 Before touching any code, produce the page of every valid fixture of `erd`, `uml-class-diagram`, `uml-object-diagram`, `uml-package-diagram`, `uml-sequence-diagram` and `uml-use-case-diagram` with the `default` and `alt` themes into `_agents_workspace/add-uml-communication-diagram/baseline/`, and record in headless Google Chrome the serialized SVG of each drawing in light and dark (D10); verify one SVG file per page and mode exists.
+
+## 2. Shared actor node
+
+- [x] 2.1 Move the use case renderer's `measureFigure`, `drawFigure` and the figure branch of `depthAt` to `shared/uml/uml-notation.js` as `U.sizeActorNode`, `U.drawActorNode` and `U.actorDepth` per D4, and make `skills/uml-use-case-diagram/assets/uml-use-case-diagram.js` call them; verify `bash tests/validate-style-source.sh` and `bash tests/run-structural-tests.sh` pass.
+- [x] 2.2 Repeat 1.1 after the move and diff the SVG of every page and mode against the baseline; verify every diff is empty, and record the command and its result in the hand-off.
+
+## 3. Communication model and validation
+
+- [x] 3.1 Write `skills/uml-communication-diagram/references/model.md`: every field of D1, the numbering of D2, implied links (D5), the label forms of D6, how to model by source (a participant becomes a lifeline, a call a message with the calls it makes nested, a condition a guard, a repetition an iteration, parallel work a concurrent step), the conversion from a sequence model (D3) and one complete example; verify the example passes the validator of 3.2.
+- [x] 3.2 Write `skills/uml-communication-diagram/scripts/uml_communication_diagram_model.py` with `validate(model) -> list[str]` per D1 and D2 and the `uml-communication-diagram-artifact` requirements; add fixtures under `tests/fixtures/uml-communication-diagram/` (valid: two lifelines and one message, no boxes; boxes with a lifeline outside; actor and stereotypes; every kind with replies labelled and `true`; nesting three deep; guard, iteration with text and empty; a concurrent step with three branches nesting; a self message; a declared link carrying no message; six boxes; invalid: duplicate lifeline, unknown kind, unknown box, unknown lifeline in a message, reply on async, guard and iteration together, concurrent with one branch, concurrent with twenty-seven branches, duplicate link pair, a `number` field, a position field, seventeen boxes, one lifeline, no messages) and `tests/test-uml-communication-diagram-model.sh` asserting each message; verify it passes within `bash tests/run-structural-tests.sh`.
+
+## 4. Conversion from a sequence model
+
+- [x] 4.1 Write `skills/uml-communication-diagram/scripts/from_sequence.py` per D3 (sequence validation first, one interaction, the mapping of messages and fragments, the report of each dropped element with its path, communication validation of the result, no overwrite without `--force`); add `tests/test-uml-communication-from-sequence.sh` converting every valid sequence fixture under `tests/fixtures/uml-sequence-diagram/valid/` (each result passes the communication validator; `every-feature` reports its note, state, `ref`, destroy, found and lost; `every-operator-nested` gives the expected guards, iterations and concurrent branches; an invalid sequence fixture writes nothing and exits 1; an existing output is kept without `--force`); verify it passes within `bash tests/run-structural-tests.sh`.
+
+## 5. Communication renderer
+
+- [x] 5.1 Write `skills/uml-communication-diagram/assets/uml-communication-diagram.json` (elkjs 0.11.1, same URL and integrity as the object diagram; `"shared": ["uml/uml-layout.js", "uml/uml-notation.js"]`) and `assets/uml-communication-diagram.js` per D2, D4 to D9: instance and actor lifelines, boxes as zones, declared and implied links with hops and self loops, actor ends fitted to the figure, the message block reserved as the centre label with its arrows and stacked labels, the detail levels (keys 1/2/3) and the Replies switch, the lifeline and message-path highlight, the messages table in number order, the legend (only what is drawn), the counts line, the grid fallback with its notice, the error message on failure; extend `tests/test-assembler.sh` to build every valid communication fixture under the `default`, `alt` and a project theme copy; verify the tests pass.
+- [x] 5.2 Check the drawing of the nesting and concurrency fixtures in Google Chrome, default theme, light: every arrow lies beside and parallel to its link and points to the receiver (or, for a reply, the sender) the model names, every block lies beside a stretch of line that its link alone runs along, labels are in number order within a block, no label overlaps another label or a node, every lifeline lies inside its box, every connector end at an actor's head or sides touches the figure (an end from below stays on the box at the name, as in the use case diagram); with elkjs blocked, the grid keeps each lifeline in its box, draws every message and shows the notice. Verify by a script reading the laid-out drawing model (`U.last`) and record its output under `_agents_workspace/add-uml-communication-diagram/`.
+
+## 6. Skill and sample
+
+- [x] 6.1 Write `skills/uml-communication-diagram/SKILL.md` per D12 (description triggering on communication or collaboration diagram, who talks to whom, drawing an existing sequence diagram as a communication diagram, and changes to a diagram it produced; `python3` check; the theme step with `shared/scripts/project_theme.py get` and `shared/references/theme-choice.md`; the conversion path with `from_sequence.py` and its report; writes only `<name>.communication.uml.json`; reads `references/model.md` once; runs the assembler; edits the model on follow-ups); verify `bash tests/validate-theme-choice.sh` passes and `claude plugin validate . --strict` accepts the frontmatter.
+- [x] 6.2 Write the sample models `evals/uml-communication-diagram/sample/checkout.communication.uml.json` from the proposal's sample case (neutral names; seven lifelines with one actor, two boxes and two lifelines outside them, about twelve messages nesting to `1.1.2`, a reply, a guard, an iteration, a concurrent pair with an async branch, a self message, one declared link with no message) and `checkout.sequence.uml.json` per D12; verify the skill's validator accepts the first, the sequence validator the second, and that `from_sequence.py` converts the second into a model the validator accepts. Do not write `evals/uml-communication-diagram/RESULTS.md`: the validation entry is written in 9.1.
+
+## 7. Visual contract, manifests and project documents
+
+- [x] 7.1 Update `.claude/skills/visual-contract/references/design.md` per D11: the communication notation in the UML bullet of "Notation shapes are fixed" and a "UML communication" column in the coherence map; verify no token name is added, every row the type uses is filled in the new column, and the wording names roles only.
+- [x] 7.2 Bump the version to 0.9.0 in `.claude-plugin/plugin.json` and `marketplace.json` (and the plugin description's list of diagram types); update `AGENTS.md` (State: the new type and version 0.9.0; the layout line for the new skill and the actor node in `shared/uml/`; model naming `<name>.communication.uml.json`; the commands for the type, its validator and the converter; a change-history row for the communication diagram, its notation and the shared actor node); verify `bash tests/validate-manifests.sh` passes.
+
+## 8. Reviews
+
+- [ ] 8.1 Visual-reviewer pass by the lean render matrix of the visual contract: the communication diagram as the affected type beside the object and the sequence diagram, against VC-1 to VC-6, including the pinned message path, the detail levels, the Replies switch and the switch; the other types by the serialized-drawing diff of 2.2; verify the report's verdict is `pass`.
+- [ ] 8.2 Skill review (Phase 3a) of `skills/uml-communication-diagram/SKILL.md` and its `references/` with `skill-creator`, focused on how the skill describes its context management, edits applied directly, no tests and no evals, report in `_agents_workspace/add-uml-communication-diagram/03a_skill_review.md`; verify `bash tests/run-structural-tests.sh` and `openspec validate add-uml-communication-diagram --strict` pass afterwards.
+
+## 9. Validation (Phase 3c) and documentation
+
+- [ ] 9.1 Validation of `uml-communication-diagram`: produce the sample page with the `default` and `alt` themes into `_agents_workspace/add-uml-communication-diagram/sample/` (and the page of the converted sequence sample beside it), the person opens both and accepts or asks for a fix (two builder fix rounds at most, each verified in Google Chrome only on what it changes); on accept append the validation entry with `Decision: adopt (validated, not measured; derived from uml-object-diagram)` and `Sample: evals/uml-communication-diagram/sample/checkout.communication.uml.json` to `evals/uml-communication-diagram/RESULTS.md`; the pages are never committed; verify `bash tests/test-derived-samples.sh` passes.
+- [ ] 9.2 Write `skills/uml-communication-diagram/README.md` (front block with `summary:`, what it produces, inputs including a sequence model, options with the detail levels, the Replies switch and themes, an example, requirements, the performance markers); after the validation run `python3 evals/kpi.py doc`; verify its Performance section and the root README skills table show the skill as not measured, derived from `uml-object-diagram`, the other skills' sections are unchanged, and `bash tests/run-structural-tests.sh` passes.
+
+## Workflow follow-up
+
+- Commit on `feature/add-uml-communication-diagram` after the user's go-ahead; the branch stacks on `add-uml-use-case-diagram`, which merges first.
+- Comment on issue #25 with the summary and the change id; close it once merged and tick it on #14.
+- Archive the change with the `openspec-archive-change` skill as the last commit before merge, only after the validation's adopt is recorded and the documentation shows it.

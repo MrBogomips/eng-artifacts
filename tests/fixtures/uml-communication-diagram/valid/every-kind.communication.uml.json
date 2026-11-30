@@ -1,0 +1,51 @@
+{
+  "title": "Every kind",
+  "lifelines": [
+    {
+      "name": "a",
+      "type": "A"
+    },
+    {
+      "name": "b",
+      "type": "B"
+    },
+    {
+      "name": "c",
+      "type": "C"
+    }
+  ],
+  "messages": [
+    {
+      "message": "sync, no reply",
+      "kind": "sync",
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "message": "sync, labelled reply",
+      "kind": "sync",
+      "from": "a",
+      "to": "b",
+      "reply": "result"
+    },
+    {
+      "message": "sync, unlabelled reply",
+      "kind": "sync",
+      "from": "b",
+      "to": "c",
+      "reply": true
+    },
+    {
+      "message": "async",
+      "kind": "async",
+      "from": "a",
+      "to": "c"
+    },
+    {
+      "message": "async back",
+      "kind": "async",
+      "from": "c",
+      "to": "a"
+    }
+  ]
+}

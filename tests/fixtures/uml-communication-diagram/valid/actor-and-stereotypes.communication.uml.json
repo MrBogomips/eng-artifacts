@@ -1,0 +1,45 @@
+{
+  "title": "Actor and stereotypes",
+  "description": "An actor lifeline beside stereotyped instances",
+  "lifelines": [
+    {
+      "name": "customer",
+      "kind": "actor",
+      "stereotypes": [
+        "person"
+      ]
+    },
+    {
+      "name": "web",
+      "type": "Page",
+      "stereotypes": [
+        "boundary"
+      ]
+    },
+    {
+      "name": "orders",
+      "type": "Service",
+      "stereotypes": [
+        "control",
+        "entity"
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "message": "open()",
+      "kind": "sync",
+      "from": "customer",
+      "to": "web",
+      "steps": [
+        {
+          "message": "load()",
+          "kind": "sync",
+          "from": "web",
+          "to": "orders",
+          "reply": "order"
+        }
+      ]
+    }
+  ]
+}

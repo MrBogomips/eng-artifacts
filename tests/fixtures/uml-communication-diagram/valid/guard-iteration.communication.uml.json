@@ -1,0 +1,46 @@
+{
+  "title": "Guard and iteration",
+  "lifelines": [
+    {
+      "name": "a",
+      "type": "A"
+    },
+    {
+      "name": "b",
+      "type": "B"
+    },
+    {
+      "name": "c",
+      "type": "C"
+    }
+  ],
+  "messages": [
+    {
+      "message": "guarded()",
+      "kind": "sync",
+      "from": "a",
+      "to": "b",
+      "guard": "cart not empty"
+    },
+    {
+      "message": "each()",
+      "kind": "sync",
+      "from": "a",
+      "to": "b",
+      "iteration": "each line"
+    },
+    {
+      "message": "forever()",
+      "kind": "sync",
+      "from": "b",
+      "to": "c",
+      "iteration": ""
+    },
+    {
+      "message": "plain()",
+      "kind": "sync",
+      "from": "a",
+      "to": "c"
+    }
+  ]
+}

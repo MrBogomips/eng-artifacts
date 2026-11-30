@@ -1,0 +1,93 @@
+{
+  "title": "Six boxes",
+  "boxes": [
+    {
+      "id": "b1",
+      "label": "Box 1"
+    },
+    {
+      "id": "b2",
+      "label": "Box 2"
+    },
+    {
+      "id": "b3",
+      "label": "Box 3"
+    },
+    {
+      "id": "b4",
+      "label": "Box 4"
+    },
+    {
+      "id": "b5",
+      "label": "Box 5"
+    },
+    {
+      "id": "b6",
+      "label": "Box 6"
+    }
+  ],
+  "lifelines": [
+    {
+      "name": "l1",
+      "type": "T1",
+      "box": "b1"
+    },
+    {
+      "name": "l2",
+      "type": "T2",
+      "box": "b2"
+    },
+    {
+      "name": "l3",
+      "type": "T3",
+      "box": "b3"
+    },
+    {
+      "name": "l4",
+      "type": "T4",
+      "box": "b4"
+    },
+    {
+      "name": "l5",
+      "type": "T5",
+      "box": "b5"
+    },
+    {
+      "name": "l6",
+      "type": "T6",
+      "box": "b6"
+    }
+  ],
+  "messages": [
+    {
+      "message": "m1()",
+      "kind": "sync",
+      "from": "l1",
+      "to": "l2"
+    },
+    {
+      "message": "m2()",
+      "kind": "sync",
+      "from": "l2",
+      "to": "l3"
+    },
+    {
+      "message": "m3()",
+      "kind": "sync",
+      "from": "l3",
+      "to": "l4"
+    },
+    {
+      "message": "m4()",
+      "kind": "sync",
+      "from": "l4",
+      "to": "l5"
+    },
+    {
+      "message": "m5()",
+      "kind": "sync",
+      "from": "l5",
+      "to": "l6"
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "title": "Order checkout",
+  "description": "Who talks to whom while a customer checks out an order, and in which order",
+  "boxes": [
+    {
+      "id": "front",
+      "label": "Front"
+    },
+    {
+      "id": "core",
+      "label": "Core"
+    }
+  ],
+  "lifelines": [
+    {
+      "name": "customer",
+      "kind": "actor"
+    },
+    {
+      "name": "web",
+      "type": "CheckoutPage",
+      "box": "front"
+    },
+    {
+      "name": "orders",
+      "type": "OrderService",
+      "box": "core"
+    },
+    {
+      "name": "cart",
+      "type": "Cart",
+      "box": "core"
+    },
+    {
+      "name": "stock",
+      "type": "Inventory",
+      "box": "core"
+    },
+    {
+      "name": "payments",
+      "type": "PaymentGateway",
+      "stereotypes": [
+        "external"
+      ]
+    },
+    {
+      "name": "mail",
+      "type": "Mailer"
+    }
+  ],
+  "links": [
+    {
+      "from": "cart",
+      "to": "stock"
+    }
+  ],
+  "messages": [
+    {
+      "message": "checkout()",
+      "kind": "sync",
+      "from": "customer",
+      "to": "web",
+      "reply": "receipt",
+      "steps": [
+        {
+          "message": "place(order)",
+          "kind": "sync",
+          "from": "web",
+          "to": "orders",
+          "reply": "order",
+          "steps": [
+            {
+              "message": "items()",
+              "kind": "sync",
+              "from": "orders",
+              "to": "cart",
+              "reply": "lines"
+            },
+            {
+              "message": "reserve(item)",
+              "kind": "sync",
+              "from": "orders",
+              "to": "stock",
+              "iteration": "each line",
+              "reply": true
+            },
+            {
+              "message": "validate()",
+              "kind": "sync",
+              "from": "orders",
+              "to": "orders",
+              "guard": "cart not empty"
+            },
+            {
+              "message": "clear()",
+              "kind": "sync",
+              "from": "orders",
+              "to": "cart"
+            }
+          ]
+        },
+        {
+          "concurrent": [
+            {
+              "message": "charge(total)",
+              "kind": "sync",
+              "from": "orders",
+              "to": "payments",
+              "reply": "paid"
+            },
+            {
+              "message": "notify(order)",
+              "kind": "async",
+              "from": "orders",
+              "to": "mail",
+              "steps": [
+                {
+                  "message": "send(receipt)",
+                  "kind": "async",
+                  "from": "mail",
+                  "to": "customer"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "message": "rate(order)",
+      "kind": "async",
+      "from": "customer",
+      "to": "web"
+    }
+  ]
+}

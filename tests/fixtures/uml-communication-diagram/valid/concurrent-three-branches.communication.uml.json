@@ -1,0 +1,73 @@
+{
+  "title": "Concurrent step with three branches",
+  "lifelines": [
+    {
+      "name": "a",
+      "type": "A"
+    },
+    {
+      "name": "b",
+      "type": "B"
+    },
+    {
+      "name": "c",
+      "type": "C"
+    },
+    {
+      "name": "d",
+      "type": "D"
+    }
+  ],
+  "messages": [
+    {
+      "message": "start()",
+      "kind": "sync",
+      "from": "a",
+      "to": "b",
+      "steps": [
+        {
+          "message": "prepare()",
+          "kind": "sync",
+          "from": "b",
+          "to": "c"
+        },
+        {
+          "concurrent": [
+            {
+              "message": "left()",
+              "kind": "sync",
+              "from": "b",
+              "to": "c",
+              "steps": [
+                {
+                  "message": "leftDeep()",
+                  "kind": "sync",
+                  "from": "c",
+                  "to": "d"
+                }
+              ]
+            },
+            {
+              "message": "right()",
+              "kind": "async",
+              "from": "b",
+              "to": "d"
+            },
+            {
+              "message": "middle()",
+              "kind": "async",
+              "from": "b",
+              "to": "a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "message": "done()",
+      "kind": "sync",
+      "from": "a",
+      "to": "b"
+    }
+  ]
+}
