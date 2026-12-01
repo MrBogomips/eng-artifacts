@@ -1,0 +1,25 @@
+{
+  "title": "t",
+  "lifelines": [
+    {
+      "name": "a",
+      "type": "A"
+    },
+    {
+      "name": "b",
+      "type": "B"
+    }
+  ],
+  "messages": [
+    {
+      "concurrent": [
+        {
+          "message": "m",
+          "kind": "sync",
+          "from": "a",
+          "to": "b"
+        }
+      ]
+    }
+  ]
+}

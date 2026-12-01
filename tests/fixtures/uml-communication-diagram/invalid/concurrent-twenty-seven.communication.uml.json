@@ -1,0 +1,181 @@
+{
+  "title": "t",
+  "lifelines": [
+    {
+      "name": "a",
+      "type": "A"
+    },
+    {
+      "name": "b",
+      "type": "B"
+    }
+  ],
+  "messages": [
+    {
+      "concurrent": [
+        {
+          "message": "m0",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m1",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m2",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m3",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m4",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m5",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m6",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m7",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m8",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m9",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m10",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m11",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m12",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m13",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m14",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m15",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m16",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m17",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m18",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m19",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m20",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m21",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m22",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m23",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m24",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m25",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "message": "m26",
+          "kind": "async",
+          "from": "a",
+          "to": "b"
+        }
+      ]
+    }
+  ]
+}

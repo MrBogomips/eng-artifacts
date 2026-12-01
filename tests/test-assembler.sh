@@ -194,6 +194,33 @@ for f in "$ROOT"/tests/fixtures/uml-use-case-diagram/invalid/*.usecase.uml.json;
     printf '%s' "$msg" | grep -q "error: .*$name.usecase.uml.json: " || fail "assembler:uml-use-case-diagram/invalid/$name" "no error naming the model: $msg"
 done
 
+# every valid UML communication diagram fixture builds under the same three themes (its validator is
+# scripts/uml_communication_diagram_model.py), with the shared UML scripts inlined once and the actor node
+# in the shared notation, not in the renderer
+for f in "$ROOT"/tests/fixtures/uml-communication-diagram/valid/*.communication.uml.json; do
+    name=$(basename "$f" .communication.uml.json)
+    for theme in default alt "$PROJECT"; do
+        tname=$(basename "$theme" .css)
+        out="$TMP/communication-$name-$tname.html"
+        label="assembler:uml-communication-diagram/$name/$tname"
+        msg=$(python3 -I "$ASM" --type uml-communication-diagram --model "$f" --theme "$theme" --out "$out" 2>&1) || { fail "$label" "build failed: $msg"; continue; }
+        [ -s "$out" ] || { fail "$label" "no page written"; continue; }
+        check_page "$out" "$label"
+        grep -q 'data-type="uml-communication-diagram"' "$out" || fail "$label" "the page does not carry its type"
+        grep -q 'id="view-options"' "$out" || fail "$label" "the page has no view-options slot"
+        [ "$(grep -c 'U.layoutElk = ' "$out")" = 1 ] && [ "$(grep -c 'U.drawActorNode = ' "$out")" = 1 ] || fail "$label" "the shared UML scripts are not inlined exactly once"
+    done
+done
+
+# invalid UML communication diagram models: nothing written, the validator's message shown
+for f in "$ROOT"/tests/fixtures/uml-communication-diagram/invalid/*.communication.uml.json; do
+    name=$(basename "$f" .communication.uml.json)
+    out="$TMP/communication-invalid-$name.html"
+    msg=$(python3 -I "$ASM" --type uml-communication-diagram --model "$f" --out "$out" 2>&1) && fail "assembler:uml-communication-diagram/invalid/$name" "accepted"
+    [ ! -e "$out" ] || fail "assembler:uml-communication-diagram/invalid/$name" "a page was written"
+    printf '%s' "$msg" | grep -q "error: .*$name.communication.uml.json: " || fail "assembler:uml-communication-diagram/invalid/$name" "no error naming the model: $msg"
+done
+
 # invalid UML models: nothing written, the validator's message shown
 for f in "$ROOT"/tests/fixtures/uml-class-diagram/invalid/*.uml.json; do
     name=$(basename "$f" .uml.json)

@@ -1,0 +1,23 @@
+{
+  "title": "t",
+  "lifelines": [
+    {
+      "name": "a",
+      "x": 10,
+      "y": 20
+    },
+    {
+      "name": "b",
+      "position": "left",
+      "style": "bold"
+    }
+  ],
+  "messages": [
+    {
+      "message": "m",
+      "kind": "sync",
+      "from": "a",
+      "to": "b"
+    }
+  ]
+}

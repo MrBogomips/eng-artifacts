@@ -1,0 +1,57 @@
+{
+  "title": "Boxes with a lifeline outside",
+  "boxes": [
+    {
+      "id": "front",
+      "label": "Front"
+    },
+    {
+      "id": "core",
+      "label": "Core"
+    }
+  ],
+  "lifelines": [
+    {
+      "name": "web",
+      "type": "Page",
+      "box": "front"
+    },
+    {
+      "name": "orders",
+      "type": "OrderService",
+      "box": "core"
+    },
+    {
+      "name": "stock",
+      "type": "Inventory",
+      "box": "core"
+    },
+    {
+      "name": "payments",
+      "type": "Gateway"
+    }
+  ],
+  "messages": [
+    {
+      "message": "submit()",
+      "kind": "sync",
+      "from": "web",
+      "to": "orders",
+      "steps": [
+        {
+          "message": "reserve()",
+          "kind": "sync",
+          "from": "orders",
+          "to": "stock",
+          "reply": true
+        },
+        {
+          "message": "charge()",
+          "kind": "sync",
+          "from": "orders",
+          "to": "payments"
+        }
+      ]
+    }
+  ]
+}

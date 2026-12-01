@@ -1,0 +1,21 @@
+{
+  "title": "Two lifelines",
+  "lifelines": [
+    {
+      "name": "a",
+      "type": "Caller"
+    },
+    {
+      "name": "b",
+      "type": "Callee"
+    }
+  ],
+  "messages": [
+    {
+      "message": "ping()",
+      "kind": "sync",
+      "from": "a",
+      "to": "b"
+    }
+  ]
+}

@@ -114,7 +114,7 @@
   function endId(e) { return e.isZone ? 'zone:' + e.id : e.name; }
 
   function elkLabel(id, lab, placement) {
-    return { id: id, text: lab.text, width: Math.ceil(lab.w), height: G.labelH,
+    return { id: id, text: lab.text, width: Math.ceil(lab.w), height: Math.max(G.labelH, Math.ceil(lab.h || 0)), /* a label taller than a line (a block of lines) reserves its height */
       layoutOptions: { 'elk.edgeLabels.inline': 'false', 'elk.edgeLabels.placement': placement } };
   }
 

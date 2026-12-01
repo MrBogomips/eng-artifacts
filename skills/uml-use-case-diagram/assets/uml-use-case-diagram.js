@@ -165,20 +165,11 @@
     n.h = Math.ceil(Math.max(2 * b, 4 * u));
   }
 
-  /* An actor drawn as a stick figure: wide as its name (and chips), at least the figure, high as the
-     figure, the chips and the name. */
-  function measureFigure(n) {
-    var u = G.unit;
-    n.chipsH = n.chips.length ? CM.height + Math.round(G.pad) : 0;
-    n.w = Math.ceil(Math.max(A.textWidth(n.title, nameClass(n)), chipsWidth(n.chips), u * U.ACTOR_HEIGHT) + u);
-    n.h = Math.ceil(u * U.ACTOR_HEIGHT + u / 2 + n.chipsH + lineHeight() + u / 2); /* the last half unit keeps a connector end clear of the name */
-  }
-
   function measureBox(n) { U.sizeNode(n); }
 
   function measure(n) {
     if (n.kind === 'usecase') measureUseCase(n);
-    else if (n.kind === 'figure') measureFigure(n);
+    else if (n.kind === 'figure') U.sizeActorNode(n, nameClass(n));
     else measureBox(n);
   }
 
@@ -219,19 +210,8 @@
     n.el = g;
   }
 
-  function drawFigure(layer, n) {
-    var u = G.unit, cx = n.x + n.w / 2, y = n.y + u * U.ACTOR_HEIGHT + u / 2;
-    var g = A.el('g', { 'class': 'node-group actor ' + A.groupClass(n.group) });
-    g.appendChild(A.el('rect', { 'class': 'row-bg', x: n.x, y: n.y, width: n.w, height: n.h }));
-    U.actorFigure(g, cx, n.y, u, false);
-    if (n.chips.length) { drawChips(g, n.chips, cx, y + CM.height / 2); y += n.chipsH; }
-    g.appendChild(A.text(cx, y + lineHeight() / 2 + 0.5, n.title, nameClass(n), { 'text-anchor': 'middle' }));
-    layer.appendChild(g);
-    n.el = g;
-  }
-
   function drawActor(layer, n) {
-    if (n.kind === 'figure') drawFigure(layer, n); else U.drawNode(layer, n);
+    if (n.kind === 'figure') U.drawActorNode(layer, n, nameClass(n)); else U.drawNode(layer, n);
   }
 
   /* ---------- connector ends meet the outline ---------- */
@@ -280,24 +260,14 @@
 
   /* the end's coordinate across its side, once it sits at `t` along it */
   function depthAt(c, side, t) {
-    var a = c.w / 2, b = c.h / 2, cx = c.x + a, cy = c.y + b, u = G.unit;
+    var a = c.w / 2, b = c.h / 2, cx = c.x + a, cy = c.y + b;
     if (c.kind === 'usecase') {
       if (side === 'T') return cy - b * Math.sqrt(Math.max(0, 1 - Math.pow((t - cx) / a, 2)));
       if (side === 'B') return cy + b * Math.sqrt(Math.max(0, 1 - Math.pow((t - cx) / a, 2)));
       var dx = a * Math.sqrt(Math.max(0, 1 - Math.pow((t - cy) / b, 2)));
       return side === 'L' ? cx - dx : cx + dx;
     }
-    if (side === 'T') { /* the head: a circle one unit across */
-      var r = u / 2, dxh = t - cx;
-      return c.y + r - Math.sqrt(Math.max(0, r * r - dxh * dxh));
-    }
-    var rel = t - c.y, half;                      /* beside the figure: its width at that height */
-    if (rel <= u) half = Math.sqrt(Math.max(0, Math.pow(u / 2, 2) - Math.pow(rel - u / 2, 2)));
-    else if (rel >= u * 1.1 && rel <= u * 1.4) half = u * 0.8;
-    else if (rel > u * 1.9 && rel <= u * U.ACTOR_HEIGHT) half = u * 0.7 * (rel - u * 1.9) / (u * 1.1);
-    else if (rel > u * U.ACTOR_HEIGHT) return side === 'L' ? c.x : c.x + c.w;
-    else half = 0;
-    return side === 'L' ? cx - half : cx + half;
+    return U.actorDepth(c, side, t);
   }
 
   /* Spread the along-coordinates of the ends on one side: clamped to [lo, hi], a step apart when they
