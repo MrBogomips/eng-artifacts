@@ -19,6 +19,7 @@ What sets it apart:
 | [`uml-object-diagram`](skills/uml-object-diagram/README.md) | UML object diagram of instances and links, drawn like the class diagram | not measured | not measured | 2026-11-19, derived from [`uml-class-diagram`](skills/uml-class-diagram/README.md) |
 | [`uml-package-diagram`](skills/uml-package-diagram/README.md) | UML package diagram of nested packages and their import, access and merge dependencies, drawn like the class diagram | not measured | not measured | 2026-11-19, derived from [`uml-class-diagram`](skills/uml-class-diagram/README.md) |
 | [`uml-sequence-diagram`](skills/uml-sequence-diagram/README.md) | UML sequence diagram from code, an API description, a trace or a scenario in prose, as one self-contained HTML page with the full interaction notation, a head strip that keeps participants in view, light/dark switch and replaceable themes | -86.3% | -86.2% | 2026-11-30 |
+| [`uml-use-case-diagram`](skills/uml-use-case-diagram/README.md) | UML use case diagram of actors, use cases and system boundaries with include, extend and generalization, drawn like the class diagram | not measured | not measured | 2026-12-01, derived from [`uml-class-diagram`](skills/uml-class-diagram/README.md) |
 
 A row reading "not measured" is a derived skill: it reuses the renderer of the skill named in its last column, whose figures are on that skill's page, and a person validated a sample page of it.
 <!-- skills:end -->
