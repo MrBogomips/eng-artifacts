@@ -156,12 +156,8 @@
 
   /* ---------- entry point ---------- */
 
-  /* The fallback: the flat grid, then every link that runs through a zone label routed past it. */
-  function grid(p) {
-    var size = U.layoutGrid(p);
-    U.avoidWriting(p, false);
-    return size;
-  }
+  /* The fallback: the flat grid, whose links the layout has already routed past what is not theirs. */
+  function grid(p) { return U.layoutGrid(p); }
 
   /* An end label of a link on the first column or row may lie left of or above the drawing: move the
      whole drawing in. */

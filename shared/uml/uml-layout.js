@@ -439,6 +439,7 @@
     return { x: a.x, y: a.y, dx: Math.round(d.x), dy: Math.round(d.y), kept: true };
   }
 
+  var TRACKS = 6; /* outer tracks a grid fallback offers connectors that go round the drawing */
   var DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
   function dirIndex(dx, dy) { for (var i = 0; i < 4; i++) if (DIRS[i][0] === dx && DIRS[i][1] === dy) return i; return -1; }
 
@@ -463,8 +464,10 @@
     return top;
   };
 
-  /* The new route of r, or null. `boxes` from ownBoxes; `others` the segments of the other routes. */
-  function findRoute(r, boxes, others, nodesToo, taken) {
+  /* The new route of r, or null. `boxes` from ownBoxes; `others` the segments of the other routes;
+     `taken` the ends the other connectors have. With `sparse` (a grid fallback) the end r has is given
+     up too when another connector's end lies within a connector step of it. */
+  function findRoute(r, boxes, others, nodesToo, taken, sparse) {
     var m = Math.ceil(G.edgeNode / 2), stub = G.stub, bend = G.unit * 3, i, j;
     var mine = [r.from, r.to];
     var held = holders(r.from).concat(holders(r.to));
@@ -481,8 +484,9 @@
     var goals = [endAttach(r.points, r.points.length - 1)].concat(attachPoints(r.to).map(function (q) { q.kept = false; return q; }));
     function withStub(q) { return { q: q, s: { x: q.x + q.dx * stub, y: q.y + q.dy * stub } }; }
     function free(a) { /* a new attachment keeps off the ends other connectors already have, so two arrowheads never coincide */
-      if (a.q.kept) return true;
-      return !taken.some(function (t) { return Math.abs(t.x - a.q.x) < G.step * 2 && Math.abs(t.y - a.q.y) < G.step * 2; });
+      if (a.q.kept && !sparse) return true;
+      var near = a.q.kept ? G.step : G.step * 2;
+      return !taken.some(function (t) { return Math.abs(t.x - a.q.x) < near && Math.abs(t.y - a.q.y) < near; });
     }
     starts = starts.map(withStub).filter(function (a) { return free(a) && !blocked({ x: a.q.x, y: a.q.y }, a.s); });
     goals = goals.map(withStub).filter(function (a) { return free(a) && !blocked({ x: a.q.x, y: a.q.y }, a.s); });
@@ -495,7 +499,13 @@
       minX = Math.min(minX, o.x); maxX = Math.max(maxX, o.x + o.w); minY = Math.min(minY, o.y); maxY = Math.max(maxY, o.y + o.h);
     });
     starts.concat(goals).forEach(function (a) { line(a.s.x, a.s.y); });
-    line(minX - G.margin, minY - G.margin); line(maxX + G.margin, maxY + G.margin);
+    /* the outer lines: a margin outside the obstacles; in a grid fallback several, a connector step apart,
+       so that connectors going round the whole drawing each get a track (bringIn then moves the drawing
+       in when a track lies beyond its edge) */
+    for (i = 0; i < (sparse ? TRACKS : 1); i++) {
+      line(minX - G.margin - i * G.step, minY - G.margin - i * G.step);
+      line(maxX + G.margin + i * G.step, maxY + G.margin + i * G.step);
+    }
     var X = Object.keys(xs).map(function (k) { return xs[k]; }).sort(function (a, b) { return a - b; });
     var Y = Object.keys(ys).map(function (k) { return ys[k]; }).sort(function (a, b) { return a - b; });
     function ix(x) { var lo = 0, hi = X.length - 1; while (lo < hi) { var mid = (lo + hi) >> 1; if (X[mid] < x - 0.25) lo = mid + 1; else hi = mid; } return lo; }
@@ -565,10 +575,14 @@
   }
 
   /* Route again every connector that still runs through zone writing or a node that is not its own.
-     `nodesToo` is false for an ELK layout, which already keeps connectors off the nodes. */
-  U.avoidWriting = function (p, nodesToo) {
+     `nodesToo` is false for an ELK layout, which already keeps connectors off the nodes. `sparse` is
+     true for a grid fallback, whose simple paths may also give two connectors one end or one run: a
+     connector whose end lies within a connector step of another end (or of the end of a loop) or that
+     shares a run with another connector is routed again to an end of its own. */
+  U.avoidWriting = function (p, nodesToo, sparse) {
     var boxes = ownBoxes(p);
     var routes = p.rels.filter(function (r) { return !r.self && r.points && r.points.length > 1; });
+    var loops = sparse ? p.rels.filter(function (r) { return r.self; }).map(function (r) { return U.loopPoints(r.from); }) : [];
     function crossing(r) {
       for (var i = 0; i + 1 < r.points.length; i++) {
         for (var k = 0; k < boxes.length; k++) {
@@ -580,6 +594,29 @@
       }
       return false;
     }
+    function takenBy(r) { /* the ends of the other connectors and of the loops */
+      var out = [];
+      routes.forEach(function (o) { if (o !== r) out.push(o.points[0], o.points[o.points.length - 1]); });
+      loops.forEach(function (l) { out.push(l[0], l[l.length - 1]); });
+      return out;
+    }
+    function segmentsOf(pts, into) { for (var i = 0; i + 1 < pts.length; i++) into.push({ a: pts[i], b: pts[i + 1] }); return into; }
+    function shares(r, taken) { /* an end of r is another's, or a run of r lies on a run of another connector */
+      var ends = [r.points[0], r.points[r.points.length - 1]];
+      if (ends.some(function (e) { return taken.some(function (t) { return Math.abs(t.x - e.x) < G.step && Math.abs(t.y - e.y) < G.step; }); })) return true;
+      var mine = segmentsOf(r.points, []), theirs = [];
+      routes.forEach(function (o) { if (o !== r) segmentsOf(o.points, theirs); });
+      loops.forEach(function (l) { segmentsOf(l, theirs); });
+      return mine.some(function (m) {
+        return theirs.some(function (t) {
+          var vert = Math.abs(m.a.x - m.b.x) < 0.5;
+          if (vert !== (Math.abs(t.a.x - t.b.x) < 0.5) || (!vert && Math.abs(m.a.y - m.b.y) >= 0.5) || (vert ? Math.abs(m.a.x - t.a.x) : Math.abs(m.a.y - t.a.y)) >= 0.5) return false;
+          var lo = vert ? Math.max(Math.min(m.a.y, m.b.y), Math.min(t.a.y, t.b.y)) : Math.max(Math.min(m.a.x, m.b.x), Math.min(t.a.x, t.b.x));
+          var hi = vert ? Math.min(Math.max(m.a.y, m.b.y), Math.max(t.a.y, t.b.y)) : Math.min(Math.max(m.a.x, m.b.x), Math.max(t.a.x, t.b.x));
+          return hi - lo > 1;
+        });
+      });
+    }
     var borders = [];      /* a run beside a zone's border reads as part of it: it costs as a parallel connector does */
     p.zones.forEach(function (z) {
       var x2 = z.x + z.w, y2 = z.y + z.h;
@@ -587,15 +624,12 @@
         { a: { x: z.x, y: z.y }, b: { x: z.x, y: y2 } }, { a: { x: x2, y: z.y }, b: { x: x2, y: y2 } });
     });
     routes.forEach(function (r) {
-      if (!crossing(r)) return;
+      var taken = takenBy(r);
+      if (!crossing(r) && !(sparse && shares(r, taken))) return;
       var others = borders.slice();
-      routes.forEach(function (o) {
-        if (o === r) return;
-        for (var i = 0; i + 1 < o.points.length; i++) others.push({ a: o.points[i], b: o.points[i + 1] });
-      });
-      var taken = [];
-      routes.forEach(function (o) { if (o !== r) taken.push(o.points[0], o.points[o.points.length - 1]); });
-      var next = findRoute(r, boxes, others, nodesToo, taken);
+      routes.forEach(function (o) { if (o !== r) segmentsOf(o.points, others); });
+      loops.forEach(function (l) { segmentsOf(l, others); });
+      var next = findRoute(r, boxes, others, nodesToo, taken, sparse);
       if (next && next.length > 1) r.points = next;
     });
   };
@@ -687,6 +721,19 @@
   }
 
   /* ---------- grid layout (fallback) ---------- */
+
+  /* A connector rerouted round the drawing may run outside the box the grid took: move the drawing in
+     so that no route lies closer than half a margin to the top or the left edge, and return the size
+     that holds every route. */
+  function bringIn(p, size) {
+    var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity, lo = G.margin / 2;
+    p.rels.forEach(function (r) {
+      (r.points || []).forEach(function (q) { x1 = Math.min(x1, q.x); y1 = Math.min(y1, q.y); x2 = Math.max(x2, q.x); y2 = Math.max(y2, q.y); });
+    });
+    var dx = x1 < lo ? lo - x1 : 0, dy = y1 < lo ? lo - y1 : 0;
+    if (dx || dy) U.shiftAll(p, dx, dy);
+    return { width: Math.max(size.width + dx, x2 + dx + lo), height: Math.max(size.height + dy, y2 + dy + lo) };
+  }
 
   /* A grid: nodes in rows and columns, connectors routed through the gaps and gutters. Nodes are
      ordered by zone and each zone starts a new block of rows, so a zone is its block's bounding
@@ -830,7 +877,8 @@
       b.zone.w = x2 - x1 + 2 * ZM.pad; b.zone.h = y2 - y1 + ZM.padTop + ZM.pad;
     });
     U.clearZoneLabels(p);
-    return { width: x, height: y };
+    U.avoidWriting(p, true, true);
+    return bringIn(p, { width: x, height: y });
   };
 
   /* ---------- nested grid layout (fallback for zones that hold zones) ---------- */
@@ -912,7 +960,9 @@
         var o = function (it) { var q = it.end === 'a' ? it.l.r.to : it.l.r.from; return horizontalSide ? q.x + q.w / 2 : q.y + q.h / 2; };
         return o(u) - o(v);
       });
-      s.items.forEach(function (it, i) { it.l['at' + it.end] = lo + (hi - lo) * (i + 1) / (m + 1); });
+      /* spread inside the side, or, when that would leave the ends closer than a connector step, along all of it */
+      var span = hi - lo, inner = span / (m + 1) >= G.step || m < 2;
+      s.items.forEach(function (it, i) { it.l['at' + it.end] = inner ? lo + span * (i + 1) / (m + 1) : lo + span * i / (m - 1); });
     });
     function onSide(e, side, t) { /* the point of side `side` of e at position t along it */
       if (side === 'T') return { x: t, y: e.tab && t > e.x + e.tab ? e.y + HM.band : e.y };
@@ -936,8 +986,8 @@
 
     var w = top.w + 2 * G.margin, h = top.h + 2 * G.margin;
     U.clearZoneLabels(p);
-    U.avoidWriting(p, true);
-    return { width: w, height: h };
+    U.avoidWriting(p, true, true);
+    return bringIn(p, { width: w, height: h });
   };
 
   /* Move the whole drawing (nodes, zones, routes, placed labels) by (dx, dy). */
