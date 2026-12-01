@@ -37,7 +37,7 @@ Ask for them in the request.
 
 - **Level of detail.** Chosen on the page itself, not in the request: the skill never trims slots or links for an audience.
 - **Packages.** Up to sixteen; they take the theme's five group colors in order and cycle from the sixth, and every zone carries its label. Objects outside every package are drawn in the neutral color.
-- **Theme.** `default` (system fonts, pale header bands), `alt` (solid bands, Google Fonts), or the path of your own theme file. Every theme works in light and dark.
+- **Theme.** `default` (system fonts, pale header bands), `alt` (solid bands, Google Fonts), or the path of your own theme file. Asked once per project and recorded in its instructions file (`AGENTS.md`, else `CLAUDE.md`); a theme named in a request applies to that page only. Every theme works in light and dark.
 - **Location.** A file or folder for the output.
 
 ## Example

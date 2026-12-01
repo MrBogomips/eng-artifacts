@@ -12,7 +12,7 @@
       "name": "eng-artifacts",
       "source": "./",
       "description": "Skills for the optimized production of software engineering artifacts (entity relationship diagrams and UML class, object and package diagrams so far) as self-contained pages with one shared visual language, a light/dark toggle and replaceable themes.",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "category": "development",
       "tags": [
         "software-engineering",

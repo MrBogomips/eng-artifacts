@@ -29,9 +29,9 @@ You write a small JSON model; a script validates it, lays the diagram out and pr
      - Order by timestamp and nest by span or correlation id: a call made while handling another goes in that message's `steps`.
      - A call whose caller is outside the trace is `found`; a message whose receiver never answers and is out of scope is `lost`; an identical sequence repeated is a `loop`.
    - **Prose.** Actors come from the people, participants from the systems and modules; numbered steps keep their order. "If", "otherwise", "when" give `alt` or `opt`; "for each", "until" give `loop`; "at the same time" gives `par`.
-5. **Produce the page.** The theme is `default` unless the user names another (`alt`, or the path of their own theme file):
+5. **Choose the theme, then produce the page.** Run `python3 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/project_theme.py" get`: it prints the project's theme. A theme the user names in this request wins for this page and leaves the recorded one as it is. Read `${CLAUDE_PLUGIN_ROOT}/shared/references/theme-choice.md` and follow it only when `get` prints nothing (exit 3: no theme chosen yet), fails (exit 1), or the user asks to change the project's theme from now on. Pass the theme to `--theme`:
    ```
-   python3 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/artifact_page.py" --type uml-sequence-diagram --model <name>.sequence.uml.json --theme default --out <name>.html
+   python3 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/artifact_page.py" --type uml-sequence-diagram --model <name>.sequence.uml.json --theme <theme> --out <name>.html
    ```
    On success it prints the page path. On failure it writes nothing and lists every problem, each naming the step by its path: fix the model and run it again. Never patch the page.
 6. **Report** the page path and the model path, and say what was drawn in a sentence. The page needs no network (a theme that uses Google Fonts loads its fonts when opened). Publish it as an artifact only when the session can and the user wants it.

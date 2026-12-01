@@ -20,9 +20,9 @@ You write a small JSON model; a script validates it, lays the diagram out and pr
      - A stereotype only when the folder says what it is. List `members` (public classes, interfaces, enums) only when the user wants the content shown; mark an interface or an enumeration with its `kind`.
    - **A layered or modular architecture described in prose.** One package per layer or module, nested when the text says one holds another; one dependency per "uses" (`import` unless the text says otherwise), from the user to the used. A stereotype only when the text names one (`model`, `profile`, `layer`).
    - **A class diagram model.** Each package of the model becomes a package, its classifiers become `members`, and a dependency between packages is added for every relationship that joins classifiers of two different packages, once per pair.
-5. **Produce the page.** The theme is `default` unless the user names another (`alt`, or the path of their own theme file):
+5. **Choose the theme, then produce the page.** Run `python3 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/project_theme.py" get`: it prints the project's theme. A theme the user names in this request wins for this page and leaves the recorded one as it is. Read `${CLAUDE_PLUGIN_ROOT}/shared/references/theme-choice.md` and follow it only when `get` prints nothing (exit 3: no theme chosen yet), fails (exit 1), or the user asks to change the project's theme from now on. Pass the theme to `--theme`:
    ```
-   python3 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/artifact_page.py" --type uml-package-diagram --model <name>.package.uml.json --theme default --out <name>.html
+   python3 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/artifact_page.py" --type uml-package-diagram --model <name>.package.uml.json --theme <theme> --out <name>.html
    ```
    On success it prints the page path. On failure it writes nothing and lists every problem: fix the model and run it again. Never patch the page.
 6. **Report** the page path and the model path, and say what was drawn in a sentence. The page loads its layout library from a CDN when opened (and the fonts of a theme that uses Google Fonts); offline it falls back to a simple grid that keeps the nesting, and says so. Publish it as an artifact only when the session can and the user wants it.
