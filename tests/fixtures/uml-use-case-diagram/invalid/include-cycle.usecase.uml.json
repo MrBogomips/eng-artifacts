@@ -1,0 +1,31 @@
+{
+  "title": "Invalid",
+  "actors": [
+    {
+      "id": "a",
+      "name": "Actor"
+    }
+  ],
+  "useCases": [
+    {
+      "id": "a1",
+      "name": "A"
+    },
+    {
+      "id": "b1",
+      "name": "B"
+    }
+  ],
+  "relationships": [
+    {
+      "kind": "include",
+      "from": "a1",
+      "to": "b1"
+    },
+    {
+      "kind": "include",
+      "from": "b1",
+      "to": "a1"
+    }
+  ]
+}

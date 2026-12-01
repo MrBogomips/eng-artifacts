@@ -210,6 +210,31 @@
     return g;
   };
 
+  /* ---------- the actor figure ---------- */
+
+  /* The actor's height, in --arrowhead units (U.G.unit): the head one unit across over a body of two. */
+  U.ACTOR_HEIGHT = 3;
+
+  /* An actor's stick figure, centred on `cx` with its top at `y`, drawn into the group `g` with the node
+     roles (`.node` ground for the head, `.node-outline` strokes). An actor outside every group has the
+     dashed outline, as a node does: `ungrouped`. `u` is U.G.unit. */
+  U.actorFigure = function (g, cx, y, u, ungrouped) {
+    var dash = ungrouped ? ' ungrouped' : '';
+    g.appendChild(A.el('circle', { 'class': 'node' + dash, cx: cx, cy: y + u / 2, r: u / 2 }));
+    g.appendChild(A.el('circle', { 'class': 'node-outline' + dash, cx: cx, cy: y + u / 2, r: u / 2 }));
+    [[cx, y + u, cx, y + u * 1.9], [cx - u * 0.8, y + u * 1.25, cx + u * 0.8, y + u * 1.25],
+      [cx, y + u * 1.9, cx - u * 0.7, y + u * 3], [cx, y + u * 1.9, cx + u * 0.7, y + u * 3]].forEach(function (l) {
+      g.appendChild(A.el('line', { 'class': 'node-outline' + dash, x1: l[0], y1: l[1], x2: l[2], y2: l[3], 'stroke-linecap': 'round' }));
+    });
+  };
+
+  /* the actor figure for a legend card */
+  U.actorSample = function () {
+    var G = U.G, u = G.unit, g = A.el('g');
+    U.actorFigure(g, G.sampleW / 2, (G.sampleH - u * U.ACTOR_HEIGHT) / 2, u);
+    return U.sampleSvg(G.sampleW, G.sampleH, [g]);
+  };
+
   /* ---------- samples for the legend cards ---------- */
 
   U.sampleSvg = function (w, h, children) {

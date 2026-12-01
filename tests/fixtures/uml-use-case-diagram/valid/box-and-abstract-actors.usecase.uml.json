@@ -1,0 +1,67 @@
+{
+  "title": "Box and abstract actors",
+  "actors": [
+    {
+      "id": "person",
+      "name": "Person",
+      "abstract": true,
+      "stereotypes": [
+        "human"
+      ]
+    },
+    {
+      "id": "student",
+      "name": "Student"
+    },
+    {
+      "id": "lms",
+      "name": "Learning platform",
+      "notation": "box",
+      "stereotypes": [
+        "system"
+      ]
+    },
+    {
+      "id": "auditor",
+      "name": "Auditor",
+      "notation": "box",
+      "abstract": true
+    }
+  ],
+  "useCases": [
+    {
+      "id": "enrol",
+      "name": "Enrol in course",
+      "stereotypes": [
+        "business"
+      ]
+    },
+    {
+      "id": "grade",
+      "name": "Grade work",
+      "abstract": true
+    }
+  ],
+  "relationships": [
+    {
+      "kind": "association",
+      "from": "student",
+      "to": "enrol"
+    },
+    {
+      "kind": "association",
+      "from": "grade",
+      "to": "lms"
+    },
+    {
+      "kind": "association",
+      "from": "auditor",
+      "to": "grade"
+    },
+    {
+      "kind": "generalization",
+      "from": "student",
+      "to": "person"
+    }
+  ]
+}

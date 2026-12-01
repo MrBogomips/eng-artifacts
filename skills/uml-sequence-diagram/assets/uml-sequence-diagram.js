@@ -67,24 +67,13 @@
     ]);
   }
 
-  /* an actor outside every box has the dashed outline, as a head does */
-  function actorFigure(g, cx, y, u, ungrouped) {
-    var dash = ungrouped ? ' ungrouped' : '';
-    g.appendChild(A.el('circle', { 'class': 'node' + dash, cx: cx, cy: y + u / 2, r: u / 2 }));
-    g.appendChild(A.el('circle', { 'class': 'node-outline' + dash, cx: cx, cy: y + u / 2, r: u / 2 }));
-    [[cx, y + u, cx, y + u * 1.9], [cx - u * 0.8, y + u * 1.25, cx + u * 0.8, y + u * 1.25],
-      [cx, y + u * 1.9, cx - u * 0.7, y + u * 3], [cx, y + u * 1.9, cx + u * 0.7, y + u * 3]].forEach(function (l) {
-      g.appendChild(A.el('line', { 'class': 'node-outline' + dash, x1: l[0], y1: l[1], x2: l[2], y2: l[3], 'stroke-linecap': 'round' }));
-    });
-  }
-
   /* the head of a participant at the center x and the top y: the header-band node with the type in one
      row, or an actor figure with its name below */
   function drawHead(h, cx, y, M) {
     var u = M.u, p = h.p, g;
     if (h.actor) {
       g = A.el('g', { 'class': 'actor ' + A.groupClass(h.group) });
-      actorFigure(g, cx, y, u, h.ungrouped);
+      U.actorFigure(g, cx, y, u, h.ungrouped);
       g.appendChild(A.text(cx, y + M.actorFig + u * 0.5 + M.lh / 2, p.name, 't-label', { 'text-anchor': 'middle' }));
       return g;
     }
@@ -187,12 +176,6 @@
     return sample([A.el('rect', { 'class': 'node', x: x0 - u / 2, y: 0, width: u, height: h, rx: A.smallRadius() }), g]);
   }
 
-  function actorSample() {
-    var G = U.G, u = G.unit, g = A.el('g');
-    actorFigure(g, G.sampleW / 2, (G.sampleH - u * 3) / 2, u);
-    return sample([g]);
-  }
-
   function barSample() {
     var G = U.G, u = G.unit, x = G.sampleW / 2 - u / 2, s = A.px('--stroke');
     return sample([A.el('line', { 'class': 'lifeline', x1: G.sampleW / 2, y1: 0, x2: G.sampleW / 2, y2: G.sampleH }),
@@ -236,7 +219,7 @@
     if (used.self) sections[0].items.push({ sample: selfSample(), text: 'Message to itself: a loop on the lifeline' });
     if (used.found) sections[0].items.push({ sample: dotSample('found'), text: 'Found message: the sender is outside the diagram' });
     if (used.lost) sections[0].items.push({ sample: dotSample('lost'), text: 'Lost message: the receiver is outside the diagram' });
-    if (used.actor) sections[1].items.push({ sample: actorSample(), text: 'Actor' });
+    if (used.actor) sections[1].items.push({ sample: U.actorSample(), text: 'Actor' });
     if (used.bar) sections[1].items.push({ sample: barSample(), text: 'Activation: the participant is busy handling a message' });
     OP_ORDER.forEach(function (op) { if (used.ops[op]) sections[2].items.push({ sample: frameSample(op, false), text: OP_LEGEND[op] }); });
     if (used.ref) sections[2].items.push({ sample: frameSample('ref', true), text: 'ref: another interaction of the diagram, drawn once in its own frame' });

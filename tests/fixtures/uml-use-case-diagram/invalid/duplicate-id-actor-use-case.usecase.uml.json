@@ -1,0 +1,16 @@
+{
+  "title": "Invalid",
+  "actors": [
+    {
+      "id": "order",
+      "name": "Customer"
+    }
+  ],
+  "useCases": [
+    {
+      "id": "order",
+      "name": "Order"
+    }
+  ],
+  "relationships": []
+}

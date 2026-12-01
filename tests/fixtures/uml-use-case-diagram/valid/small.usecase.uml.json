@@ -1,0 +1,22 @@
+{
+  "title": "Small",
+  "actors": [
+    {
+      "id": "user",
+      "name": "User"
+    }
+  ],
+  "useCases": [
+    {
+      "id": "login",
+      "name": "Log in"
+    }
+  ],
+  "relationships": [
+    {
+      "kind": "association",
+      "from": "user",
+      "to": "login"
+    }
+  ]
+}

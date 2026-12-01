@@ -1,0 +1,42 @@
+{
+  "title": "Online shop",
+  "description": "Who uses the shop front and the back office, and for what.",
+  "subjects": [
+    { "id": "front", "name": "Shop front" },
+    { "id": "back", "name": "Back office" }
+  ],
+  "actors": [
+    { "id": "customer", "name": "Customer" },
+    { "id": "member", "name": "Registered customer" },
+    { "id": "clerk", "name": "Warehouse clerk" },
+    { "id": "payment", "name": "Payment service", "notation": "box" }
+  ],
+  "useCases": [
+    { "id": "browse", "name": "Browse catalogue", "subject": "front" },
+    { "id": "order", "name": "Place order", "subject": "front", "extensionPoints": ["payment"] },
+    { "id": "login", "name": "Log in", "subject": "front" },
+    { "id": "track", "name": "Track order", "subject": "front" },
+    { "id": "discount", "name": "Apply discount", "subject": "front" },
+    { "id": "pay", "name": "Pay", "subject": "front", "abstract": true },
+    { "id": "card", "name": "Pay by card", "subject": "front" },
+    { "id": "voucher", "name": "Pay by voucher", "subject": "front" },
+    { "id": "ship", "name": "Ship order", "subject": "back" },
+    { "id": "restock", "name": "Restock item", "subject": "back" },
+    { "id": "report", "name": "Export sales report" }
+  ],
+  "relationships": [
+    { "kind": "association", "from": "customer", "to": "browse", "fromMultiplicity": "1", "toMultiplicity": "*" },
+    { "kind": "association", "from": "customer", "to": "order" },
+    { "kind": "association", "from": "member", "to": "track" },
+    { "kind": "association", "from": "payment", "to": "pay" },
+    { "kind": "association", "from": "clerk", "to": "ship" },
+    { "kind": "association", "from": "clerk", "to": "restock" },
+    { "kind": "association", "from": "clerk", "to": "report" },
+    { "kind": "include", "from": "order", "to": "login" },
+    { "kind": "include", "from": "track", "to": "login" },
+    { "kind": "extend", "from": "discount", "to": "order", "condition": "voucher entered", "extensionPoint": "payment" },
+    { "kind": "generalization", "from": "card", "to": "pay" },
+    { "kind": "generalization", "from": "voucher", "to": "pay" },
+    { "kind": "generalization", "from": "member", "to": "customer" }
+  ]
+}
