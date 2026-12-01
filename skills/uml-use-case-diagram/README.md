@@ -60,4 +60,7 @@ python3 shared/scripts/artifact_page.py --type uml-use-case-diagram --model shop
 `python3` (3.8 or later, standard library only). The page loads the layout library from a CDN when opened (and the fonts too, with a theme that uses Google Fonts; the default theme uses system fonts and loads none); offline it falls back to a simple grid layout that keeps each use case in its subject, and says so.
 
 <!-- performance:start -->
+## Performance
+
+Not measured. This skill is derived from [`uml-class-diagram`](../uml-class-diagram/README.md): it reuses that skill's renderer, layout and model conventions, whose measured performance is on its page. A person validated a sample page on 2026-12-01 (plugin 0.7.0). **Decision:** adopt (validated, not measured).
 <!-- performance:end -->
