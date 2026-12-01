@@ -86,7 +86,7 @@ No token role is added or changed. Consumed by the new type: `--node`, `--band`,
 ## Risks / Trade-offs
 
 - [The block placed beside a short or bent link reads as belonging to another link] → the block is the link's own centre label, so ELK keeps it next to its edge; `U.placeLabels` keeps labels off nodes and other labels; the sample review checks it, and a fix round may split a link's two directions to its two sides.
-- [A vertical segment with a wide block pushes lifelines far apart] → labels wrap at the edge label maximum width; level `numbers` gives a compact drawing.
+- [A vertical segment with a wide block pushes lifelines far apart] → the build does not wrap labels, so a long message widens its block; level `numbers` gives a compact drawing. Label wrapping and the remaining grid-fallback placement findings are tracked in issue #35.
 - [Path highlight through `els` flags many elements on a deep tree] → paths are short in practice; no registry change.
 - [Moving the actor node changes the use case diagram] → D10's diff on every fixture in both themes and modes; the change does not pass with a difference. The use case change is not archived yet: if its validation asks for a fix to the actor node, that fix is made in the shared function and both diffs are re-run.
 - [The conversion drops what the user cares about (a `ref`, a note)] → every dropped element is reported with its path, and the skill relays the report.

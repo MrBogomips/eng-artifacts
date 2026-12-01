@@ -62,4 +62,7 @@ python3 skills/uml-communication-diagram/scripts/from_sequence.py checkout.seque
 `python3` (3.8 or later, standard library only). The page loads the layout library from a CDN when opened (and the fonts too, with a theme that uses Google Fonts; the default theme uses system fonts and loads none); offline it falls back to a simple grid layout that keeps each lifeline in its box, and says so. The conversion from a sequence model needs the sequence diagram skill of the same plugin (it validates the input with it).
 
 <!-- performance:start -->
+## Performance
+
+Not measured. This skill is derived from [`uml-object-diagram`](../uml-object-diagram/README.md): it reuses that skill's renderer, layout and model conventions, whose measured performance is on its page. A person validated a sample page on 2026-12-01 (plugin 0.9.0). **Decision:** adopt (validated, not measured).
 <!-- performance:end -->
